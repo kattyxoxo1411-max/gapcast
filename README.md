@@ -1,5 +1,5 @@
 # GapCast
-
+(Created by Khushboo Bhargava) 
 A 98-second animated pitch (Stage mode) plus a one-screen dashboard (Dashboard mode) for the Mesa challenge. It runs offline on this laptop, and all data is fictional.
 
 **See the gap. Claim the cash.** It gives a 13-week cash forecast for an FMCG distributor and shows the money suppliers owe them, ranked, with a drafted claim message. Code does the maths. The owner decides and hits send.
