@@ -1,0 +1,56 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-10T12:15:38.421Z",
+        "reason": "brief GAPCAST_BUILD.md pins the bottom ticker as part of the stage's persistent layer (projector backdrop, not a reading page); it stops under prefers-reduced-motion and ?still=1"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-11T20:20:50.101Z",
+        "reason": "user's pasted redesign spec §4 names Instrument Serif as the display face"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-11T20:20:50.316Z",
+        "reason": "user's pasted redesign spec §4 names Inter Tight as the UI face (flagged as Inter)"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "site/styletile.html"
+        ],
+        "createdAt": "2026-12-11T20:20:54.863Z",
+        "reason": "paper #F3F0E8 is a token in the user's pasted redesign spec §3 palette"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "site/styletile.html"
+        ],
+        "createdAt": "2026-12-11T20:21:01.049Z",
+        "reason": "Stage ticker is part of the brief's persistent layer (GAPCAST_BUILD.md §6.3); stops when motion is off"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "site_backup_before_redesign/index.html"
+        ],
+        "createdAt": "2026-12-11T21:09:08.487Z",
+        "reason": "frozen backup of the first design, kept unchanged on purpose (redesign spec: never delete or alter old files); same brief §6.3 ticker already sanctioned for site/index.html"
+      }
+    ]
+  }
+}

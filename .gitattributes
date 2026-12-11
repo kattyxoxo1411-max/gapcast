@@ -1,0 +1,10 @@
+# Store and check out text files with LF on every machine. This keeps the SHA-256
+# checks (vendored files) and the "committed demo.json = fresh build" test identical everywhere.
+* text=auto eol=lf
+# Git hooks are shell scripts: LF always.
+scripts/hooks/* text eol=lf
+# Vendored third-party files: keep the exact bytes, never convert line endings.
+site/vendor/** -text
+site/fonts/** -text
+# Windows batch files need CRLF.
+*.bat text eol=crlf

@@ -1,0 +1,202 @@
+/* GapCast base: page, the scaled 1920x1080 frame, textures and shared components. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--gc-black);
+  color: var(--gc-white);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+body { font-family: var(--font-mono); font-weight: 400; }
+body.cursor-hidden, body.cursor-hidden * { cursor: none !important; }
+
+/* The letterboxed viewport and the fixed logical frame. JS sets the frame's transform (scale + centre). */
+.viewport { position: fixed; inset: 0; background: var(--gc-black); overflow: hidden; }
+.frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--gc-black);
+  transform-origin: 0 0;
+  contain: layout paint;
+}
+
+/* ---------- type ---------- */
+.f-display { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; }
+.f-display7 { font-family: var(--font-display); font-weight: 700; line-height: 1.05; }
+.f-mono { font-family: var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.f-mono7 { font-family: var(--font-mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+.f-micro { font-family: var(--font-micro); font-weight: 400; text-transform: uppercase; letter-spacing: 0.02em; }
+
+.s-mega { font-size: var(--t-mega); }
+.s-h1 { font-size: var(--t-h1); }
+.s-h2 { font-size: var(--t-h2); }
+.s-num { font-size: var(--t-num); }
+.s-num-s { font-size: var(--t-num-s); }
+.s-lead { font-size: var(--t-lead); }
+.s-sub { font-size: var(--t-sub); }
+.s-body { font-size: var(--t-body); }
+.s-read { font-size: var(--t-read); }
+.s-micro { font-size: var(--t-micro); }
+
+.c-acid { color: var(--gc-acid); }
+.c-white { color: var(--gc-white); }
+.c-dim { color: var(--gc-white-dim); }
+.c-black { color: var(--gc-black); }
+
+.nowrap { white-space: nowrap; }
+
+/* Visually hidden but read by screen readers. */
+.vh {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- textures (behind content only; never over numbers) ---------- */
+.tex { position: absolute; pointer-events: none; }
+.tex-grain {
+  inset: -192px;
+  background-image: url("../img/noise.png");
+  background-size: 192px 192px;
+  opacity: .5;
+  will-change: transform;
+}
+.tex-scan {
+  inset: 0;
+  background-image: repeating-linear-gradient(to bottom, rgb(244 244 238 / .06) 0 1px, transparent 1px 4px);
+}
+.tex-halftone {
+  background-image: radial-gradient(circle at center, var(--gc-white) 0 1.6px, transparent 2.2px);
+  background-size: 14px 14px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / .55) 45%, transparent 100%);
+  opacity: .22;
+}
+.tex-halftone.is-acid { background-image: radial-gradient(circle at center, var(--gc-acid) 0 2.2px, transparent 2.8px); opacity: .5; }
+.hatch {
+  background-image: url("../img/hatch.svg");
+  background-size: 16px 16px;
+}
+
+/* ---------- components ---------- */
+
+/* Y2K window: 3px border, title bar with file name, hard static offset shadow. */
+.win {
+  position: absolute;
+  background: var(--gc-black);
+  border: var(--border) solid var(--gc-white);
+  box-shadow: var(--shadow-acid);
+}
+.win.shadow-white { box-shadow: var(--shadow-white); }
+.win-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  background: var(--gc-white);
+  color: var(--gc-black);
+  font-family: var(--font-micro);
+  font-size: 22px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.win.is-acid .win-bar { background: var(--gc-acid); }
+.win-bar svg { flex: none; display: block; }
+.win-body { padding: 24px 28px; }
+
+/* Stickers: the only things that rotate. */
+.sticker {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--gc-acid);
+  color: var(--gc-black);
+  font-family: var(--font-micro);
+  font-size: 28px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: var(--border) solid var(--gc-black);
+}
+.sticker.is-outline { background: var(--gc-black); color: var(--gc-acid); border-color: var(--gc-acid); }
+.sticker.is-white { background: var(--gc-white); }
+.sticker.is-square { border-radius: 6px; }
+
+/* Stat chips: solid black plate so no texture ever sits behind the number. */
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 18px;
+  background: var(--gc-black);
+  border: 2px solid var(--gc-line);
+  white-space: nowrap;
+}
+.chip-label { font-family: var(--font-mono); font-size: 22px; color: var(--gc-white-dim); text-transform: uppercase; }
+.chip-value { font-family: var(--font-mono); font-weight: 700; font-size: 34px; color: var(--gc-white); font-variant-numeric: tabular-nums; }
+/* Below zero: acid hatch block + true minus sign, always the same way. */
+.chip.is-neg { padding-left: 46px; border-color: var(--gc-acid-dim); }
+.chip.is-neg::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 28px;
+  background-image: url("../img/hatch.svg");
+  background-size: 16px 16px;
+  border-right: 2px solid var(--gc-acid);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 26px;
+  border: var(--border) solid var(--gc-acid);
+  background: var(--gc-acid);
+  color: var(--gc-black);
+  font-family: var(--font-micro);
+  font-size: 24px;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+.btn.is-ghost { background: var(--gc-black); color: var(--gc-acid); }
+.btn:focus-visible, [tabindex]:focus-visible, button:focus-visible { outline: var(--focus); outline-offset: 3px; }
+
+.rule { position: absolute; height: 2px; background: var(--gc-line); }
+
+/* Placed on the stage by JS. Declared after the components so it always wins over their position. */
+.abs { position: absolute; }
+
+/* ---------- chart ---------- */
+.chart { position: absolute; overflow: visible; }
+.ch-plate { fill: var(--gc-black); }
+.ch-gridline { stroke: var(--gc-line); stroke-width: 1.5; }
+.ch-zero { stroke: var(--gc-white); stroke-width: 2; stroke-dasharray: 10 8; }
+.ch-label { font-family: var(--font-mono); fill: var(--gc-white-dim); font-variant-numeric: tabular-nums; }
+.ch-week { fill: var(--gc-white); }
+.ch-line { fill: none; stroke: var(--gc-acid); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
+.ch-ghost { fill: none; stroke: var(--gc-white); stroke-width: 3; stroke-dasharray: 12 10; opacity: .7; }
+.ch-point { fill: var(--gc-acid); stroke: var(--gc-black); stroke-width: 4; }
+.ch-point.is-low { fill: var(--gc-black); stroke: var(--gc-acid); stroke-width: 5; }

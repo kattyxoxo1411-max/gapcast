@@ -1,0 +1,31 @@
+{
+  "note": "Headless Edge on this laptop. Run A: no throttle, 1 loop. Run B: 4x CPU throttle, 3 loops; heap measured after GC at the end of loops 1, 2 and 3.",
+  "runA_noThrottle": {
+    "transitions": 9,
+    "minTransitionFps": 60,
+    "avgFps": 59.1,
+    "worst1sFps": 44,
+    "p5_1sFps": 54.9,
+    "longTasks": 5,
+    "longTasksInTransitions": 0,
+    "longestInTransitionMs": 0,
+    "longestOutsideTransitionsMs": 114
+  },
+  "runB_throttle4x": {
+    "transitions": 27,
+    "minTransitionFps": 52.4,
+    "avgFps": 58.2,
+    "worst1sFps": 16,
+    "p5_1sFps": 51.9,
+    "longTasks": 28,
+    "longTasksInTransitions": 0,
+    "longestInTransitionMs": 0,
+    "longestOutsideTransitionsMs": 411,
+    "heapMB": [
+      2.38,
+      2.51,
+      2.56
+    ],
+    "heapChangeLoop1to3Pct": 7.7
+  }
+}

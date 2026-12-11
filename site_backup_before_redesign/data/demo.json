@@ -1,0 +1,247 @@
+{
+  "assumptions": [
+    "Top 3 claims assumed paid in week 2",
+    "No other claims assumed paid",
+    "Opening balance is the last balance on the bank statement",
+    "Weeks run Monday to Sunday",
+    "All names and numbers are fictional"
+  ],
+  "big_payments": [
+    {
+      "amount": 260000,
+      "note": "year-end stock",
+      "payee": "Zorbo Foods",
+      "week": 2
+    }
+  ],
+  "claims": [
+    {
+      "amount": 21500,
+      "bills": [
+        "ZF/26/0412",
+        "ZF/26/0433",
+        "ZF/26/0458"
+      ],
+      "days_pending": 61,
+      "message": "Namaste Zorbo Foods team,\n\nOur scheme rebate of ₹21,500 for the September quarter is still pending (bills ZF/26/0412, ZF/26/0433, ZF/26/0458). Could you please issue the credit note this week?\n\nThank you,\nDemo Distributors",
+      "pending_since": "2026-10-14",
+      "rank": 1,
+      "reason": "Scheme rebate · Sep quarter target met",
+      "reason_type": "scheme_rebate",
+      "supplier": "Zorbo Foods",
+      "top3": true
+    },
+    {
+      "amount": 14800,
+      "bills": [
+        "QS-7781",
+        "QS-7804"
+      ],
+      "days_pending": 45,
+      "message": "Namaste Quillo Snacks team,\n\nThe credit note of ₹14,800 you promised for damaged stock is still pending (bills QS-7781, QS-7804). Could you please issue it this week?\n\nThank you,\nDemo Distributors",
+      "pending_since": "2026-10-30",
+      "rank": 2,
+      "reason": "Damaged stock · credit note promised",
+      "reason_type": "damage_credit",
+      "supplier": "Quillo Snacks",
+      "top3": true
+    },
+    {
+      "amount": 11900,
+      "bills": [
+        "BMC/1192"
+      ],
+      "days_pending": 38,
+      "message": "Namaste Brightmint Care team,\n\nThe price-drop difference of ₹11,900 on our old stock is still pending (bill BMC/1192). Could you please issue the credit note this week?\n\nThank you,\nDemo Distributors",
+      "pending_since": "2026-11-06",
+      "rank": 3,
+      "reason": "Price drop · old stock difference",
+      "reason_type": "price_drop",
+      "supplier": "Brightmint Care",
+      "top3": true
+    },
+    {
+      "amount": 8600,
+      "bills": [
+        "FD-20931"
+      ],
+      "days_pending": 21,
+      "message": "Namaste Fizzlo Drinks team,\n\nWe were billed for 120 cases but received 112, so ₹8,600 is still due to us (bill FD-20931). Could you please issue the credit note this week?\n\nThank you,\nDemo Distributors",
+      "pending_since": "2026-11-23",
+      "rank": 4,
+      "reason": "Short supply · billed 120 cases, got 112",
+      "reason_type": "short_supply",
+      "supplier": "Fizzlo Drinks",
+      "top3": false
+    },
+    {
+      "amount": 6200,
+      "bills": [
+        "MO/556"
+      ],
+      "days_pending": 70,
+      "message": "Namaste Masala Orbit team,\n\nThe credit of ₹6,200 for the expired stock return you accepted is still pending (bill MO/556). Could you please issue the credit note this week?\n\nThank you,\nDemo Distributors",
+      "pending_since": "2026-10-05",
+      "rank": 5,
+      "reason": "Expired stock · return accepted",
+      "reason_type": "expiry_return",
+      "supplier": "Masala Orbit",
+      "top3": false
+    }
+  ],
+  "meta": {
+    "as_of": "2026-12-14",
+    "city": "Jaipur",
+    "counts": {
+      "bank_lines": 72,
+      "credit_notes": 4,
+      "purchase_bills": 49,
+      "sales_invoices": 142,
+      "scheme_circulars": 3
+    },
+    "currency": "INR",
+    "distributor": "Demo Distributors (fictional)",
+    "fictional": true,
+    "product": "GapCast"
+  },
+  "opening_balance": 120000,
+  "schema_version": 1,
+  "summary": {
+    "first_week_above_zero_after_gap": 5,
+    "first_week_above_zero_after_gap_if_top3": 4,
+    "gap_reduction_pct": 24.1,
+    "lowest": {
+      "amount": -200000,
+      "week": 2
+    },
+    "lowest_if_top3": {
+      "amount": -151800,
+      "week": 2
+    },
+    "weeks_below_zero": 3,
+    "weeks_below_zero_if_top3": 2
+  },
+  "totals": {
+    "owed": 63000,
+    "top3": 48200
+  },
+  "weeks": [
+    {
+      "cash_in": 185000,
+      "cash_out": 270000,
+      "closing": 35000,
+      "closing_if_top3": 35000,
+      "label": "14 DEC",
+      "n": 1,
+      "start": "2026-12-14"
+    },
+    {
+      "cash_in": 140000,
+      "cash_out": 375000,
+      "closing": -200000,
+      "closing_if_top3": -151800,
+      "label": "21 DEC",
+      "n": 2,
+      "start": "2026-12-21"
+    },
+    {
+      "cash_in": 210000,
+      "cash_out": 132000,
+      "closing": -122000,
+      "closing_if_top3": -73800,
+      "label": "28 DEC",
+      "n": 3,
+      "start": "2026-12-28"
+    },
+    {
+      "cash_in": 225000,
+      "cash_out": 134000,
+      "closing": -31000,
+      "closing_if_top3": 17200,
+      "label": "04 JAN",
+      "n": 4,
+      "start": "2027-01-04"
+    },
+    {
+      "cash_in": 205000,
+      "cash_out": 128000,
+      "closing": 46000,
+      "closing_if_top3": 94200,
+      "label": "11 JAN",
+      "n": 5,
+      "start": "2027-01-11"
+    },
+    {
+      "cash_in": 190000,
+      "cash_out": 148000,
+      "closing": 88000,
+      "closing_if_top3": 136200,
+      "label": "18 JAN",
+      "n": 6,
+      "start": "2027-01-18"
+    },
+    {
+      "cash_in": 170000,
+      "cash_out": 197000,
+      "closing": 61000,
+      "closing_if_top3": 109200,
+      "label": "25 JAN",
+      "n": 7,
+      "start": "2027-01-25"
+    },
+    {
+      "cash_in": 215000,
+      "cash_out": 171000,
+      "closing": 105000,
+      "closing_if_top3": 153200,
+      "label": "01 FEB",
+      "n": 8,
+      "start": "2027-02-01"
+    },
+    {
+      "cash_in": 195000,
+      "cash_out": 168000,
+      "closing": 132000,
+      "closing_if_top3": 180200,
+      "label": "08 FEB",
+      "n": 9,
+      "start": "2027-02-08"
+    },
+    {
+      "cash_in": 160000,
+      "cash_out": 198000,
+      "closing": 94000,
+      "closing_if_top3": 142200,
+      "label": "15 FEB",
+      "n": 10,
+      "start": "2027-02-15"
+    },
+    {
+      "cash_in": 185000,
+      "cash_out": 161000,
+      "closing": 118000,
+      "closing_if_top3": 166200,
+      "label": "22 FEB",
+      "n": 11,
+      "start": "2027-02-22"
+    },
+    {
+      "cash_in": 200000,
+      "cash_out": 167000,
+      "closing": 151000,
+      "closing_if_top3": 199200,
+      "label": "01 MAR",
+      "n": 12,
+      "start": "2027-03-01"
+    },
+    {
+      "cash_in": 190000,
+      "cash_out": 165000,
+      "closing": 176000,
+      "closing_if_top3": 224200,
+      "label": "08 MAR",
+      "n": 13,
+      "start": "2027-03-08"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+/* Stage mode: layers, persistent layer, scenes. Everything is placed on the 1920x1080 logical frame. */
+
+.bg, .scenes, .scene, .persist, .hud, .guides, .wipe { position: absolute; inset: 0; }
+.bg { overflow: hidden; pointer-events: none; }
+.bg-halftone { left: 460px; top: 560px; width: 1000px; height: 700px; }
+.scenes { overflow: hidden; }
+.scene { overflow: visible; }
+/* Shown only if main.js hasn't removed it within 2 s (opened as a file, server stopped). No flash on a normal start. */
+.boot-note {
+  position: fixed; left: 40px; top: 40px; right: 40px; z-index: 60; margin: 0; max-width: 60ch;
+  padding: 20px 24px; border: 2px solid var(--gc-acid); background: var(--gc-black); color: var(--gc-white);
+  font: 24px/1.4 var(--font-mono), monospace; visibility: hidden; animation: gc-boot-note 0s 2s forwards;
+}
+@keyframes gc-boot-note { to { visibility: visible; } }
+
+html[data-mode="dashboard"] .scenes,
+html[data-mode="dashboard"] .persist,
+html[data-mode="dashboard"] .hud,
+html[data-mode="dashboard"] .wipe { display: none; }
+
+/* Black screen (B or .). Fixed over everything, so the clicker's blank button hides even the letterbox. */
+.blank { position: fixed; inset: 0; background: var(--gc-black); z-index: 50; display: none; }
+body.is-blank .blank { display: block; }
+
+/* ---------- transition wipe: black panel with an acid edge, moved by transform only ---------- */
+.wipe { pointer-events: none; visibility: hidden; }
+.wipe-panel { position: absolute; top: 0; bottom: 0; left: 0; width: 1920px; background: var(--gc-black); border-left: 6px solid var(--gc-acid); border-right: 6px solid var(--gc-acid); }
+.glitch-slice { position: absolute; left: 0; width: 1920px; background: var(--gc-black); border-top: 3px solid var(--gc-acid); }
+
+/* ---------- persistent layer (40–60% opacity, decoration only) ---------- */
+.persist { pointer-events: none; }
+.p-dim { opacity: .55; }
+.p-logo { left: 64px; top: 34px; display: flex; align-items: center; gap: 12px; font-family: var(--font-micro); font-size: 22px; color: var(--gc-white); }
+.p-logo .v { color: var(--gc-white-dim); }
+.p-vertical {
+  left: 30px; top: 540px; width: 760px; margin-left: -380px; text-align: center;
+  font-family: var(--font-micro); font-size: 18px; color: var(--gc-white); letter-spacing: .12em;
+  transform: translateX(18px) rotate(-90deg);
+}
+.p-readout { left: 64px; top: 978px; font-family: var(--font-mono); font-size: 20px; color: var(--gc-white); white-space: nowrap; }
+.p-fict { right: 64px; top: 978px; display: flex; align-items: center; gap: 18px; font-family: var(--font-mono); font-size: 20px; color: var(--gc-white); white-space: nowrap; }
+.p-cross { width: 32px; height: 32px; }
+.p-cross.tl { left: 14px; top: 14px; } .p-cross.tr { right: 14px; top: 14px; }
+.p-cross.bl { left: 14px; top: 966px; } .p-cross.br { right: 14px; top: 966px; }
+
+.ticker { left: 0; right: 0; top: 1016px; height: 64px; overflow: hidden; background: var(--gc-acid); opacity: .6; }
+.ticker-track { position: absolute; left: 0; top: 0; height: 64px; display: flex; white-space: nowrap; will-change: transform; }
+.ticker-run { display: flex; align-items: center; gap: 22px; padding-right: 22px; height: 64px; font-family: var(--font-display); font-weight: 800; font-size: 28px; color: var(--gc-black); text-transform: uppercase; }
+.ticker-run .ico { flex: none; }
+
+/* ---------- HUD (top-right) ---------- */
+.hud { pointer-events: none; }
+body.hud-hidden .hud { display: none; }
+.hud-bar { position: absolute; left: 0; top: 0; width: 1920px; height: 4px; background: var(--gc-acid); transform-origin: 0 0; opacity: .6; }
+.hud-text { position: absolute; right: 64px; top: 34px; font-family: var(--font-micro); font-size: 20px; color: var(--gc-white); opacity: .6; white-space: nowrap; }
+.hud-note { position: absolute; right: 64px; top: 64px; font-family: var(--font-micro); font-size: 18px; color: var(--gc-acid); opacity: .7; white-space: nowrap; }
+
+/* ---------- G: speaker band and margin overlay ---------- */
+.guides { display: none; pointer-events: none; z-index: 40; }
+body.show-guides .guides { display: block; }
+.g-margin { position: absolute; border: 2px dashed var(--gc-white); }
+.g-band { position: absolute; border: 4px solid var(--gc-acid); background: rgb(198 255 0 / .12); }
+.g-label { position: absolute; font-family: var(--font-micro); font-size: 24px; color: var(--gc-acid); background: var(--gc-black); padding: 4px 10px; }
+
+/* ---------- scene building blocks ---------- */
+.headline { font-family: var(--font-display); font-weight: 800; line-height: 1.04; letter-spacing: -0.01em; white-space: nowrap; }
+.headline.is-upper { text-transform: uppercase; }
+.lead { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lead); line-height: 1.12; }
+.sub { font-family: var(--font-display); font-weight: 700; font-size: var(--t-sub); line-height: 1.15; }
+.body { font-family: var(--font-mono); font-size: var(--t-body); line-height: 1.35; }
+.read { font-family: var(--font-mono); font-size: var(--t-read); line-height: 1.3; }
+.foot { font-family: var(--font-mono); font-size: var(--t-read); color: var(--gc-white-dim); }
+.mega { font-family: var(--font-display); font-weight: 800; font-size: var(--t-mega); line-height: .9; letter-spacing: -0.02em; color: var(--gc-acid); white-space: nowrap; }
+.split-line { display: block; }
+
+.term { font-family: var(--font-mono); font-size: 32px; line-height: 48px; white-space: pre; }
+.term .val { color: var(--gc-acid); }
+.caret { display: inline-block; width: 18px; height: 34px; margin-left: 6px; vertical-align: -6px; background: var(--gc-acid); }
+
+.burst { width: 900px; height: 900px; left: 510px; top: -40px; border-radius: 50%; }
+.burst.tex-halftone { -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / .6) 50%, transparent 100%); mask-image: radial-gradient(closest-side, #000 0%, rgb(0 0 0 / .6) 50%, transparent 100%); }
+
+.hatch-bar { height: 18px; background-image: url("../img/hatch.svg"); background-size: 16px 16px; }
+
+/* Window card variants used on stage */
+.win.is-acid { background: var(--gc-acid); color: var(--gc-black); border-color: var(--gc-acid); box-shadow: var(--shadow-white); }
+.win-text { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; text-transform: uppercase; }
+.win-sub { font-family: var(--font-mono); font-size: 28px; line-height: 1.3; color: var(--gc-white); }
+.pbar { margin-top: 16px; height: 28px; border: 3px solid var(--gc-white); padding: 3px; display: flex; gap: 4px; }
+.pbar > i { flex: 1; background: var(--gc-acid); transform-origin: 0 50%; }
+
+.scanline { width: 6px; height: 260px; background: var(--gc-acid); }
+
+.engine { background: var(--gc-black); border: 3px solid var(--gc-acid); padding: 18px 24px; }
+.engine-name { font-family: var(--font-display); font-weight: 800; font-size: 40px; line-height: 1.05; color: var(--gc-acid); text-transform: uppercase; }
+.engine-sub { font-family: var(--font-mono); font-size: 28px; line-height: 1.3; margin-top: 8px; }
+.screen-box { background: var(--gc-acid); color: var(--gc-black); padding: 22px 28px; font-family: var(--font-display); font-weight: 800; font-size: 48px; line-height: 1; text-transform: uppercase; box-shadow: var(--shadow-white); }
+
+/* Stage chips: bigger than the style tile's, so labels meet the 28px minimum. */
+.chip.is-stage { gap: 18px; padding: 10px 20px; }
+.chip.is-stage .chip-label { font-size: 28px; }
+.chip.is-stage .chip-value { font-size: 36px; display: inline-flex; align-items: center; gap: 12px; }
+.chip.is-stage.is-neg { padding-left: 48px; }
+.chip.is-stack { flex-direction: column; align-items: flex-start; gap: 2px; }
+.chip-col { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+.chip-col > .chip { display: flex; }
+
+.big-sticker { padding: 10px 28px 14px; border-radius: 18px; flex-direction: column; align-items: flex-start; gap: 4px; box-shadow: var(--shadow-white); }
+.big-sticker .num { font-family: var(--font-display); font-weight: 800; font-size: 96px; line-height: 1; letter-spacing: -0.01em; text-transform: none; }
+.big-sticker .lbl { font-family: var(--font-micro); font-size: 28px; }
+.leader { stroke: var(--gc-acid); stroke-width: 3; fill: none; }
+
+/* Claims table */
+.claims { display: grid; grid-template-columns: 48px 260px 1fr 390px 120px 150px; column-gap: 14px; }
+.claims-head { font-family: var(--font-micro); font-size: 20px; line-height: 24px; color: var(--gc-white-dim); text-transform: uppercase; padding: 0 12px 6px; align-items: end; white-space: nowrap; }
+.claims-head > span:last-child, .claims-head > span:nth-child(5) { text-align: right; }
+.claim-row { padding: 4px 12px; background: var(--gc-black); border-top: 2px solid var(--gc-line); font-family: var(--font-mono); font-size: 28px; line-height: 1.15; align-items: center; min-height: 74px; }
+.claim-row.is-top { background: var(--gc-acid); color: var(--gc-black); border-top-color: var(--gc-acid); }
+.claim-row .amt { text-align: right; font-weight: 700; font-size: 32px; }
+.claim-row .days { text-align: right; }
+.claim-row .bills { font-size: 28px; }
+.claim-sticker { padding: 6px 14px; font-size: 22px; gap: 8px; }
+
+.counter { font-family: var(--font-display); font-weight: 800; font-size: 72px; padding-top: 14px; line-height: 1; color: var(--gc-acid); white-space: nowrap; text-align: right; }
+
+/* Message window */
+.msg { font-family: var(--font-mono); font-size: 28px; line-height: 1.32; white-space: pre-wrap; color: var(--gc-white); }
+.msg .rest { visibility: hidden; }
+.msg .caret { height: 28px; width: 14px; vertical-align: -4px; margin-left: 0; }
+.copy-row { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+.slam-line { display: flex; align-items: baseline; gap: 28px; }
+.slam-idx { font-family: var(--font-micro); font-size: 32px; color: var(--gc-acid); }
+.slam-text { font-family: var(--font-display); font-weight: 800; font-size: 96px; line-height: 1.08; white-space: nowrap; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 16px 20px; }
+.tag { display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px; border: 3px solid var(--gc-white); font-family: var(--font-mono); font-weight: 700; font-size: 28px; text-transform: uppercase; background: var(--gc-black); }
+.tag.is-acid { border-color: var(--gc-acid); color: var(--gc-acid); }
+.claim-wrap { position: relative; }
+.claim-row.is-over { position: absolute; inset: 0; }
+.persist > * { position: absolute; }
+
+/* Stage sizes: window titles and buttons are readable from the back of the room (28px minimum). */
+.scene .win-bar { font-size: 28px; height: 52px; }
+.scene .btn { font-size: 28px; min-height: 60px; padding: 0 30px; }
+.big-sticker .num { font-size: 80px; }
+.st-line { display: flex; align-items: center; gap: 12px; }
+
+/* Ticker marquee: a CSS animation, so it runs on the compositor and never stutters while JS builds a scene.
+   Off for reduced motion and for ?still=1 screenshots. Duration is set from JS (80 px/s). */
+@keyframes gc-ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-still) .ticker-track { animation: gc-ticker var(--ticker-dur, 60s) linear infinite; }
+}

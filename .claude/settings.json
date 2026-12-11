@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)", "Read(./.env.*)", "Read(./data/real/**)",
+      "Bash(curl *)", "Bash(wget *)",
+      "PowerShell(Invoke-WebRequest *)", "PowerShell(Invoke-RestMethod *)", "PowerShell(iwr *)", "PowerShell(irm *)"
+    ],
+    "ask": ["Bash(git push *)"],
+    "disableBypassPermissionsMode": "disable"
+  }
+}

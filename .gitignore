@@ -1,0 +1,19 @@
+# From GAPCAST_BUILD.md §10.6
+.env*
+.venv/
+node_modules/
+.edge-profile/
+__pycache__/
+*.log
+data/real/
+recordings/
+
+# Extra: local-only tool files (never committed)
+.pytest_cache/
+.claude/settings.local.json
+# Regenerated test output (large PNGs): rebuilt by node scripts/shoot.mjs loop / --chrome
+design/screenshots/loop/
+design/screenshots-chrome/
+
+# Local design-checker cache (session ids, local paths)
+.impeccable/hook.cache.json

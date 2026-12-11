@@ -1,0 +1,177 @@
+{
+  "method": "requestAnimationFrame timestamps recorded in the page (buffer allocated up front); fps = (frames - 1) / span of each window; long tasks from PerformanceObserver('longtask'). Headless Microsoft Edge, 1920x1080, on this laptop. 4x = DevTools CPU throttling.",
+  "stage": [
+    {
+      "cpu": "1x",
+      "seconds": 100.3,
+      "avgFps": 59.2,
+      "worst1sFps": 44.7,
+      "p5_1sFps": 55.9,
+      "transitions": 9,
+      "minTransitionFps": 56.9,
+      "avgTransitionFps": 59.4,
+      "worstFrameMs": 166.6,
+      "longTasks": 9,
+      "longestTaskMs": 129
+    },
+    {
+      "cpu": "4x",
+      "seconds": 100.5,
+      "avgFps": 56.6,
+      "worst1sFps": 14.6,
+      "p5_1sFps": 42.7,
+      "transitions": 9,
+      "minTransitionFps": 40.8,
+      "avgTransitionFps": 55.9,
+      "worstFrameMs": 483.2,
+      "longTasks": 21,
+      "longestTaskMs": 490
+    }
+  ],
+  "dashboard": [
+    {
+      "cpu": "1x",
+      "particlesCap": 25,
+      "rows": [
+        {
+          "window": "hero idle 5 s (money layer)",
+          "fps": 60,
+          "worstFrameMs": 17.4,
+          "longTasks": 0
+        },
+        {
+          "window": "load demo + conveyor",
+          "fps": 58.5,
+          "worstFrameMs": 116.6,
+          "longTasks": 1
+        },
+        {
+          "window": "open carton 1",
+          "fps": 52.9,
+          "worstFrameMs": 50.1,
+          "longTasks": 1
+        },
+        {
+          "window": "open carton 2",
+          "fps": 52.6,
+          "worstFrameMs": 50,
+          "longTasks": 0
+        },
+        {
+          "window": "open carton 3",
+          "fps": 60,
+          "worstFrameMs": 17.2,
+          "longTasks": 0
+        },
+        {
+          "window": "open carton 4",
+          "fps": 57.8,
+          "worstFrameMs": 33.4,
+          "longTasks": 0
+        },
+        {
+          "window": "close carton 1",
+          "fps": 56.4,
+          "worstFrameMs": 83.3,
+          "longTasks": 1
+        },
+        {
+          "window": "close carton 2",
+          "fps": 58.2,
+          "worstFrameMs": 49.8,
+          "longTasks": 1
+        },
+        {
+          "window": "close carton 3",
+          "fps": 60,
+          "worstFrameMs": 17.2,
+          "longTasks": 0
+        },
+        {
+          "window": "close carton 4",
+          "fps": 60,
+          "worstFrameMs": 17.2,
+          "longTasks": 0
+        },
+        {
+          "window": "story scroll 4 s",
+          "fps": 59.5,
+          "worstFrameMs": 49.6,
+          "longTasks": 0
+        }
+      ]
+    },
+    {
+      "cpu": "4x",
+      "particlesCap": 25,
+      "rows": [
+        {
+          "window": "hero idle 5 s (money layer)",
+          "fps": 60,
+          "worstFrameMs": 16.9,
+          "longTasks": 0
+        },
+        {
+          "window": "load demo + conveyor",
+          "fps": 31.8,
+          "worstFrameMs": 933.1,
+          "longTasks": 9
+        },
+        {
+          "window": "open carton 1",
+          "fps": 21.4,
+          "worstFrameMs": 649.8,
+          "longTasks": 6
+        },
+        {
+          "window": "open carton 2",
+          "fps": 48.4,
+          "worstFrameMs": 149.7,
+          "longTasks": 1
+        },
+        {
+          "window": "open carton 3",
+          "fps": 51.6,
+          "worstFrameMs": 83.3,
+          "longTasks": 1
+        },
+        {
+          "window": "open carton 4",
+          "fps": 45.4,
+          "worstFrameMs": 149.9,
+          "longTasks": 2
+        },
+        {
+          "window": "close carton 1",
+          "fps": 41.9,
+          "worstFrameMs": 316.5,
+          "longTasks": 1
+        },
+        {
+          "window": "close carton 2",
+          "fps": 54.6,
+          "worstFrameMs": 116.6,
+          "longTasks": 1
+        },
+        {
+          "window": "close carton 3",
+          "fps": 54.6,
+          "worstFrameMs": 100,
+          "longTasks": 1
+        },
+        {
+          "window": "close carton 4",
+          "fps": 52.7,
+          "worstFrameMs": 116.7,
+          "longTasks": 1
+        },
+        {
+          "window": "story scroll 4 s",
+          "fps": 47.2,
+          "worstFrameMs": 199.9,
+          "longTasks": 2
+        }
+      ]
+    }
+  ]
+}

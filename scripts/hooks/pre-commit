@@ -1,0 +1,28 @@
+#!/bin/sh
+# GapCast pre-commit hook: blocks any commit that adds a secret.
+# Enable once per clone:  git config core.hooksPath scripts/hooks
+# Uses detect-secrets from the project's .venv. If that is missing, the commit is blocked (fail closed).
+set -eu
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [ -f ".venv/Scripts/detect-secrets-hook.exe" ]; then
+  HOOK=".venv/Scripts/detect-secrets-hook.exe"
+elif [ -x ".venv/bin/detect-secrets-hook" ]; then
+  HOOK=".venv/bin/detect-secrets-hook"
+else
+  echo "pre-commit: detect-secrets not found in .venv. Set up the venv first (see CLAUDE.md). Commit blocked." >&2
+  exit 1
+fi
+
+if [ ! -f ".secrets.baseline" ]; then
+  echo "pre-commit: .secrets.baseline is missing. Commit blocked." >&2
+  exit 1
+fi
+
+# Staged files that were added, copied, modified or renamed. NUL-separated so odd file names are safe.
+if ! git diff --cached --name-only --diff-filter=ACMR -z | xargs -0 -r "$HOOK" --baseline .secrets.baseline; then
+  echo "pre-commit: possible secret found (see above). Commit blocked." >&2
+  exit 1
+fi
