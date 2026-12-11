@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-IN" data-mode="stage" data-motion="on">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<title>GapCast (demo, fictional data)</title>
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<script defer src="vendor/gsap/gsap.min.js"></script>
+<script defer src="vendor/gsap/SplitText.min.js"></script>
+<script defer src="vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script defer src="data/demo.js"></script>
+<script defer src="js/gc-core.js"></script>
+<script defer src="js/gc-art.js"></script>
+<script defer src="js/gc-money.js"></script>
+<script defer src="js/gc-stage.js"></script>
+<script defer src="js/gc-dashboard.js"></script>
+<script defer src="js/gc-main.js"></script>
+</head>
+<body>
+<div id="motion-flag" class="motion-flag" role="status" aria-live="polite"></div>
+<div class="viewport on-dark">
+  <div class="frame" id="frame">
+    <div class="stage-ground" aria-hidden="true"></div>
+    <main id="scenes" class="scenes" aria-label="GapCast presentation (demo, fictional data)"></main>
+    <div id="wipe" class="wipe" aria-hidden="true"></div>
+    <div id="persist" class="persist" aria-hidden="true"></div>
+    <div id="hud" class="hud" aria-hidden="true"></div>
+    <div id="guides" class="guides" aria-hidden="true"></div>
+  </div>
+</div>
+<nav id="presenter" class="presenter on-dark" aria-label="Presenter controls"></nav>
+<section id="dashboard" class="dash" aria-label="GapCast dashboard (demo, fictional data)" hidden></section>
+<div id="blank" class="blank" aria-hidden="true"></div>
+<p class="boot-note" id="boot-note" role="alert">GapCast did not start. JavaScript may be off, or a file in the site folder is missing. Re-copy the whole gapcast folder, then open site/index.html again or double-click start-gapcast.bat.</p>
+</body>
+</html>
