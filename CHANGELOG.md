@@ -97,3 +97,10 @@
 - `serve.py`: listen backlog 5 → 64 (`request_queue_size`). Seen once in a perf run: Windows refused `tokens.css` while the page asked for about 25 files at once. New test `test_many_parallel_requests_all_served` (60 parallel requests, all 200).
 - Measured fps (`design/perf-redesign.json`): on battery Edge capped itself near 30 fps even on a blank page; final numbers were taken on the charger.
 - Dashboard: the open claim row is marked with a 2 px forest outline instead of a 6 px left stripe (design-check finding).
+
+## Online link: GitHub Pages (2026-12-12)
+- Repo published (public) at github.com/kattyxoxo1411-max/gapcast; commit author is "GapCast team" with a placeholder email so no personal email is in the history.
+- `site/.nojekyll` (empty) so GitHub Pages serves the files as they are, without Jekyll.
+- `gh-pages` branch = `git subtree split --prefix site`; GitHub Pages serves it at kattyxoxo1411-max.github.io/gapcast/.
+- README: online links and the one command that updates them. SECURITY.md: row for the public link (server-only headers are missing there).
+

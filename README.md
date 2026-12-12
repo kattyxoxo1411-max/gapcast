@@ -12,6 +12,20 @@ It starts the local server in its own window and opens Edge with a separate clea
 
 No server? Double-click `site/index.html` (or `site/styletile.html`). It also works when opened as a file.
 
+## Online link (for friends and judges)
+
+- Stage (the pitch): https://kattyxoxo1411-max.github.io/gapcast/
+- Dashboard: https://kattyxoxo1411-max.github.io/gapcast/?mode=dashboard
+
+GitHub Pages serves the `gh-pages` branch, which holds only the `site/` folder. It is public. Made for laptop screens; the phone layout is not built yet.
+
+After you change the site and commit on `main`, update the link (Git Bash):
+
+```
+git push origin "$(git subtree split --prefix site main)":refs/heads/gh-pages
+```
+
+
 ## Keys (Stage mode)
 
 | Key | Does |
