@@ -1,90 +1,125 @@
-/* GapCast design tokens. The ONLY colours allowed anywhere (plus opacity of these, and gradients between them).
-   Financial Times x warehouse floor x premium fintech. Contrast pairs are computed by script, never typed:
-   see styletile.html (live table) and scripts/contrast.mjs. */
-:root {
-  --forest: #003B2F;      /* Stage background; Dashboard ink */
-  --mint: #C8F2E4;        /* positive cash, highlights, outlines on dark */
-  --paper: #F3F0E8;       /* Dashboard background; paper stock; type on dark */
-  --paper-shade: #F1EEE3; /* carton body, paper shadows, secondary surfaces */
-  --sage: #4B5A50;        /* secondary text, hairlines, coin edges: PAPER backgrounds only */
-  --slate: #303B33;       /* deep surfaces, shadows (user typed #303B3, which is not a valid colour) */
-  --ember: #F4510B;       /* brand accent: carton tape, CTA accents, active states, kinetic emphasis */
-  --alert: #F21D24;       /* shortfall / negative cash gap ONLY */
-  --alert-press: #F20B0B; /* pressed state of alert ONLY */
+/* GapCast design tokens: Swiss editorial x Y2K chrome x refined cyberpunk (redesign 2, 12 Dec 2026).
+   Only these ten colours, plus their transparencies. Fonts are self-hosted WOFF2 (SIL OFL, from @fontsource). */
 
-  /* Opacity steps of the palette (no new hues). */
-  --paper-80: rgb(243 240 232 / .8);
-  --paper-70: rgb(243 240 232 / .7);
-  --paper-55: rgb(243 240 232 / .55);
-  --paper-30: rgb(243 240 232 / .3);
-  --paper-15: rgb(243 240 232 / .15);
-  --paper-08: rgb(243 240 232 / .08);
-  --mint-30: rgb(200 242 228 / .3);
-  --mint-15: rgb(200 242 228 / .15);
-  --sage-30: rgb(75 90 80 / .3);
-  --sage-15: rgb(75 90 80 / .15);
-  --forest-70: rgb(0 59 47 / .7);
-  --forest-08: rgb(0 59 47 / .08);
-  --slate-30: rgb(48 59 51 / .3);
+/* ---------------------------------------------------------------- fonts: pack A "Chrome Editorial" */
+@font-face { font-family: "Anybody"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 50% 150%;
+  src: url("../fonts/anybody-latin-wdth-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Anybody"; font-style: normal; font-display: swap; font-weight: 100 900; font-stretch: 50% 150%;
+  src: url("../fonts/anybody-latin-ext-wdth-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
-  /* Type. Instrument Serif has no ₹ glyph, so "GC Rupee" (Inter Tight, U+20B9 only) comes first in its stack. */
-  --font-display: "GC Rupee", "Instrument Serif", serif;
-  --font-ui: "Inter Tight", sans-serif;
-  --font-num: "IBM Plex Mono", monospace;
-
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
-}
-
-/* ---------- self-hosted fonts (OFL, from npm @fontsource; licences in fonts/) ---------- */
-@font-face {
-  font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: block;
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap;
   src: url("../fonts/instrument-serif-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap;
   src: url("../fonts/instrument-serif-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: block;
-  src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* ₹ for the serif stack: Inter Tight's own glyph, never a system font. */
-@font-face {
-  font-family: "GC Rupee"; font-style: normal; font-weight: 400; font-display: block;
-  src: url("../fonts/inter-tight-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+20B9;
-}
-@font-face {
-  font-family: "GC Rupee"; font-style: italic; font-weight: 400; font-display: block;
-  src: url("../fonts/inter-tight-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+20B9;
-}
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("../fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
 
-@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: block; src: url("../fonts/inter-tight-latin-400-normal.woff2") format("woff2");
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/inter-tight-latin-400-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Inter Tight"; font-weight: 400; font-display: block; src: url("../fonts/inter-tight-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: block; src: url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2");
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/inter-tight-latin-500-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Inter Tight"; font-weight: 500; font-display: block; src: url("../fonts/inter-tight-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: block; src: url("../fonts/inter-tight-latin-600-normal.woff2") format("woff2");
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/inter-tight-latin-600-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Inter Tight"; font-weight: 600; font-display: block; src: url("../fonts/inter-tight-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/inter-tight-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/inter-tight-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 600; font-display: swap; src: url("../fonts/inter-tight-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
 
-@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: block; src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: block; src: url("../fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: block; src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: block; src: url("../fonts/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: block; src: url("../fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-display: block; src: url("../fonts/ibm-plex-mono-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("../fonts/jetbrains-mono-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("../fonts/jetbrains-mono-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+A720-A7FF; }
+
+/* Verified fallback faces for currency glyphs a display face may lack (the style tile proves which one renders).
+   "GC Rupee" = Inter Tight's own ₹; "GC Mono Rupee" = IBM Plex Mono's own ₹. Never a system font. */
+@font-face { font-family: "GC Rupee"; font-weight: 100 900; font-display: block; src: url("../fonts/inter-tight-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+20B9; }
+@font-face { font-family: "GC Mono Rupee"; font-weight: 100 900; font-display: block; src: url("../fonts/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+20B9; }
+
+/* Carton print only (IDs, handling marks, stamps). Never currency, body or headings. */
+@font-face { font-family: "Saira Stencil One"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/saira-stencil-one-latin-400-normal.woff2") format("woff2"); }
+
+/* Metric-matched fallbacks so text does not jump when the real face arrives. */
+@font-face { font-family: "Inter Tight Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 94%; ascent-override: 102%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Anybody Fallback"; src: local("Arial"), local("Helvetica"); size-adjust: 100%; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"), local("Times"); size-adjust: 88%; ascent-override: 104%; descent-override: 28%; line-gap-override: 0%; }
+@font-face { font-family: "JetBrains Mono Fallback"; src: local("Consolas"), local("Courier New"); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+
+:root {
+  /* ---------------------------------------------------------------- colour (the only palette) */
+  --void: #08070F;
+  --ink: #14112B;
+  --pearl: #F3F1FA;
+  --chrome: #C7CCDA;
+  --steel: #5B6280;
+  --cyan: #00E5FF;
+  --lime: #C8FF2E;
+  --lilac: #BBA9FF;
+  --violet: #6A3DF5;
+  --alert: #FF2A6D;
+
+  /* transparencies (same ten colours) */
+  --pearl-72: rgb(243 241 250 / 0.72);
+  --pearl-56: rgb(243 241 250 / 0.56);
+  --pearl-16: rgb(243 241 250 / 0.16);
+  --pearl-08: rgb(243 241 250 / 0.08);
+  --chrome-24: rgb(199 204 218 / 0.24);
+  --chrome-14: rgb(199 204 218 / 0.14);
+  --ink-12: rgb(20 17 43 / 0.12);
+  --ink-08: rgb(20 17 43 / 0.08);
+  --ink-04: rgb(20 17 43 / 0.04);
+  --steel-32: rgb(91 98 128 / 0.32);
+  --violet-12: rgb(106 61 245 / 0.12);
+  --violet-24: rgb(106 61 245 / 0.24);
+  --lilac-16: rgb(187 169 255 / 0.16);
+  --cyan-16: rgb(0 229 255 / 0.16);
+  --lime-16: rgb(200 255 46 / 0.16);
+  --alert-16: rgb(255 42 109 / 0.16);
+  --void-80: rgb(8 7 15 / 0.80);
+
+  /* gradients: max four stops, palette only */
+  --g-chrome: linear-gradient(172deg, var(--pearl) 0%, var(--chrome) 38%, var(--steel) 62%, var(--pearl) 100%);
+  --g-holo: linear-gradient(120deg, var(--cyan) 0%, var(--lilac) 55%, var(--violet) 100%);
+  --g-carton: linear-gradient(160deg, var(--pearl) 0%, var(--chrome) 100%);
+
+  /* ---------------------------------------------------------------- type */
+  --f-hero: "Anybody", "GC Rupee", "Anybody Fallback", sans-serif;
+  --f-serif: "Instrument Serif", "GC Rupee", "Instrument Serif Fallback", serif;
+  --f-ui: "Inter Tight", "Inter Tight Fallback", sans-serif;
+  --f-mono: "JetBrains Mono", "GC Mono Rupee", "JetBrains Mono Fallback", monospace;
+  --f-stencil: "Saira Stencil One", "Anybody", sans-serif;
+
+  --t-micro: 0.6875rem;  /* 11 mono labels */
+  --t-small: 0.8125rem;  /* 13 */
+  --t-body: 1rem;        /* 16 */
+  --t-lead: clamp(1.125rem, 0.9rem + 0.7vw, 1.375rem);
+  --t-h3: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  --t-h2: clamp(2.5rem, 1.4rem + 4.2vw, 6rem);
+  --t-mega: clamp(4.5rem, 1rem + 17vw, 22rem);
+
+  /* ---------------------------------------------------------------- space, shape, motion */
+  --gutter: clamp(16px, 2vw, 32px);
+  --pad: clamp(20px, 4.4vw, 80px);
+  --maxw: 1680px;
+  --r-pill: 999px;
+  --r-s: 4px;
+  --r-m: 10px;
+  --hair: 1px solid var(--chrome-24);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  --shadow-dark: 0 30px 60px -20px rgb(8 7 15 / 0.85), 0 8px 18px -8px rgb(8 7 15 / 0.7);
+  --shadow-light: 0 18px 40px -22px rgb(20 17 43 / 0.35), 0 2px 6px -2px rgb(20 17 43 / 0.12);
+}

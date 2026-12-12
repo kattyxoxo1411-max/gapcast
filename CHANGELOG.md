@@ -104,3 +104,23 @@
 - `gh-pages` branch = `git subtree split --prefix site`; GitHub Pages serves it at kattyxoxo1411-max.github.io/gapcast/.
 - README: online links and the one command that updates them. SECURITY.md: row for the public link (server-only headers are missing there).
 
+
+## Redesign 2: "Chrome Editorial" (2026-12-12, from the master UI/UX brief)
+- Backup of the old site in `site_backup_before_chrome_redesign/` before any change.
+- Palette replaced by the 10 brief tokens only (void, ink, pearl, chrome, steel, cyan, lime, lilac, violet, alert) plus their transparencies; chrome and holographic gradients (`css/tokens.css`).
+- Fonts, pack A: Anybody variable (wdth 50–150) for the kinetic hero, JetBrains Mono for numerals, Saira Stencil One for carton print only; Instrument Serif and Inter Tight kept. ₹ falls back to the verified "GC Rupee" / "GC Mono Rupee" faces. Metric-matched fallbacks with size-adjust.
+- npm (exact versions): `@fontsource-variable/anybody`, `@fontsource/jetbrains-mono`, `@fontsource/saira-stencil-one` 5.3.1; dev only for the style tile shootout: `@fontsource/unbounded`, `fraunces`, `sora`, `space-mono`, `syne`, `bodoni-moda`, `dm-sans` 5.3.1. `npm audit`: 0 vulnerabilities.
+- `scripts/vendor.mjs` copies the new fonts and licences (pack B/C into `fonts/shootout/`, loaded only by the style tile); VENDOR.md regenerated (51 files).
+- `tests/test_vendor.py`: new pinned versions, new licence files, new test `test_shootout_fonts_not_in_app`.
+- `gc-core.js`: `GC.CURRENCIES` (12 currencies) and `GC.fmtCurrency` (Intl.NumberFormat, no conversion); orbit config; font loading has a 2.5 s timeout. Formatter, validator and every calculation unchanged.
+- `gc-art.js` rewritten: icon set, CSS-3D carton (6 faces, tape, stencil marks, barcode, chrome foil edge), money objects (coin, note, bundle, invoice, credit slip, document), editorial line chart.
+- `gc-money.js` rewritten: one shared tilted elliptical orbit, 16 objects (10 on low power), 12 currency symbols, each used once (none above 25%); pauses offscreen, when paused, or with motion off.
+- `gc-stage.js` rewritten: natural scroll (no pinning, hijacking or auto-advance), sticky bar with progress, direct scene buttons 01–09, pause/resume, replay, motion toggle, Dashboard button; all nine scenes rebuilt with the same content and numbers; carton constellation with hover slow-down and a bottom feature panel (focus trap, Esc/Close/outside click, expandable sections).
+- `gc-dashboard.js` rewritten: compact top bar, rail, forecast first (serif lead, metric strip, Now / If top 3 paid, chart with tooltip, keyboard week selection and weekly detail), claims recovery overview, ledger, 55vw drawer with history and drafted message, honesty footer.
+- Copy change to flag: the drawer hint "Paste it into WhatsApp or email yourself" became "Paste it and decide whether to send."
+- `gc-main.js`: keys (←/→, J/K, PageUp/PageDown, 1–9, P pause, R replay, H bar, D dashboard, M motion, F fullscreen, B blank, Esc). `?auto=1` no longer auto-advances (the brief bans auto-advance); it only hides the bar.
+- `styletile.html` + `css/styletile.css` + `js/gc-styletile.js` rewritten as a working specimen: colour, A/B/C font shootout, live currency glyph check, contrast table computed from the CSS tokens, live cartons + orbit + panel, hero solid vs chrome, dashboard specimen.
+- Fixes found in testing: focused carton hidden under the panel veil (stacking context), orbit too small, DEMO sticker over the wordmark and unreadable (chrome text on lime), dashboard loader stalled with `?still=1`, phone overflow in both top bars and from a hidden table, focus now moves into the panel and drawer when they open.
+- Removed the 4 font preload tags I had added to index.html: from file:// they fail with CORS errors (the fonts load fine through @font-face).
+- Style tile: the meta line moved below the lede and shortened (no kicker above the title); lede line height 1.2 → 1.3.
+- README: keys, URL options and show-day checklist updated for the redesign; .gitignore skips the local backup folder.

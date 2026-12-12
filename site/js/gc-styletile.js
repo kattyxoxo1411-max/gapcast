@@ -1,345 +1,247 @@
-// Style tile: every token, type style, currency style, carton variant, money object and treatment in one page.
-// Works from disk (file://). The contrast table and the ₹ glyph check are computed here, from the real tokens.
+// GapCast style tile (classic script). A working specimen, computed live from the shipped tokens and fonts:
+// colour, type shootout (packs A/B/C), currency glyph check, WCAG contrast table, live cartons + orbit + panel,
+// hero type comparison and a dashboard specimen. Works from disk (file://). DOM via createElement/textContent only.
 (function () {
   "use strict";
   const GC = window.GC;
   const { el, art } = GC;
-  const F = GC.fmt;
-  const gsap = window.gsap;
 
+  function section(n, title, desc) {
+    const s = el("section", { cls: "tile-sec", attrs: { "aria-labelledby": "ts" + n } },
+      el("div", { cls: "tile-sec-h" }, el("span", { cls: "tile-sec-n", text: String(n).padStart(2, "0") }),
+        el("h2", { cls: "tile-sec-t", attrs: { id: "ts" + n }, text: title }), desc ? el("p", { cls: "tile-sec-d", text: desc }) : null));
+    return s;
+  }
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const TOKENS = [
-    ["forest", "Stage background · Dashboard ink"], ["mint", "Positive cash · highlights · outlines on dark"],
-    ["paper", "Dashboard background · paper stock · type on dark"], ["paper-shade", "Carton body · secondary surfaces"],
-    ["sage", "Secondary text · hairlines · coin edges (paper only)"], ["slate", "Deep surfaces · shadows"],
-    ["ember", "Carton tape · CTA accents · active states"], ["alert", "Shortfall / negative cash gap only"],
-    ["alert-press", "Pressed state of alert only"],
+    ["void", "Stage background"], ["ink", "Raised dark panels · Dashboard type"], ["pearl", "Dashboard background · light text on dark"],
+    ["chrome", "Metallic detailing · hairlines"], ["steel", "Secondary text and hairlines on pearl"], ["cyan", "Live data · primary accent on dark"],
+    ["lime", "Positive cash · primary CTA · CLAIM"], ["lilac", "Secondary accent · soft light"], ["violet", "Dashboard active states · buttons · carton tape"],
+    ["alert", "Negative cash and shortfall only"],
   ];
-  const tokenHex = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
 
-  function section(n, title, lede) {
-    const body = el("div", { cls: "st-body" });
-    const s = el("section", { cls: "st-sec", attrs: { "aria-labelledby": "st-h" + n } },
-      el("div", { cls: "st-head" },
-        el("span", { cls: "st-n num", text: F.pad2(n) }),
-        el("h2", { cls: "st-h serif", text: title, attrs: { id: "st-h" + n } }),
-        lede ? el("p", { cls: "st-lede2", text: lede }) : null),
-      body);
-    document.getElementById("st").append(s);
-    return body;
+  // ------------------------------------------------------------ 01 colour
+  function colour() {
+    const s = section(1, "Colour", "Ten tokens, nothing else (plus their transparencies). About 70% void, ink and pearl; 20% chrome, steel, lilac and violet; 10% cyan, lime and alert. Never more than two neons prominent in one viewport.");
+    const grid = el("div", { cls: "sw-grid" }, TOKENS.map(([t, role]) => {
+      const chip = el("div", { cls: "sw-chip" });
+      chip.style.background = "var(--" + t + ")";
+      return el("div", { cls: "sw-c" }, chip, el("div", { cls: "sw-meta" }, el("span", { cls: "sw-name", text: t }), el("span", { cls: "sw-hex num", text: css("--" + t) }), el("span", { cls: "sw-role", text: role })));
+    }));
+    const grads = el("div", { cls: "gr-row" }, el("div", { cls: "gr chrome", text: "CHROME · PEARL → CHROME → STEEL → PEARL" }), el("div", { cls: "gr holo", text: "HOLOGRAPHIC · CYAN → LILAC → VIOLET" }));
+    const d = GC.loadedDemo;
+    const surf = el("div", { cls: "surf-row" },
+      el("div", { cls: "surf tile-dark" }, el("span", { cls: "mono-label", text: "Stage surface · void" }), el("span", { cls: "big", text: GC.fmt.inr(d.totals.owed) }), el("span", { cls: "chip chip-lime", text: "CLAIM FIRST" })),
+      el("div", { cls: "surf tile-light" }, el("span", { cls: "mono-label", text: "Dashboard surface · pearl" }), el("span", { cls: "big", text: GC.fmt.inr(d.opening_balance) }), el("span", { cls: "chip chip-violet", text: "Claim first" })));
+    s.append(grid, grads, surf);
+    return s;
   }
 
-  // ------------------------------------------------------------------ 01 tokens
-  function tokens() {
-    const b = section(1, "Tokens", "Nine colours and nothing else. Opacity steps and gradients between tokens are allowed; new hues are not.");
-    const grid = el("div", { cls: "sw-grid" });
-    TOKENS.forEach(([name, role]) => {
-      grid.append(el("div", { cls: "sw" },
-        el("div", { cls: "sw-chip sw-" + name }),
-        el("div", { cls: "sw-name", text: "--" + name }),
-        el("div", { cls: "sw-hex num", text: tokenHex(name).toUpperCase() }),
-        el("div", { cls: "sw-role", text: role })));
-    });
-    const dist = el("div", { cls: "dist", attrs: { role: "img", "aria-label": "Colour distribution: about 60% forest or paper, 30% mint, sage or slate, 10% ember or alert" } },
-      el("span", { cls: "dist-a", text: "60% forest / paper" }), el("span", { cls: "dist-b", text: "30% mint / sage / slate" }), el("span", { cls: "dist-c", text: "10%" }));
-    b.append(grid, el("p", { cls: "st-cap", text: "Distribution per frame" }), dist);
-  }
-
-  // ------------------------------------------------------------------ 02 type
-  function type(d) {
-    const b = section(2, "Type", "Display: Instrument Serif. Interface: Inter Tight. Numerals: IBM Plex Mono, tabular. All self-hosted, with licences.");
-    const low = d.summary.lowest, lowWeek = d.weeks[low.week - 1];
-    const rows = [
-      ["Display 160", "t-d160 serif", "See the gap."],
-      ["Display 112", "t-d112 serif", "Claim the cash."],
-      ["Display 72 italic", "t-d72 serif is-italic", "Profitable on paper."],
-      ["Display 48", "t-d48 serif", "Cash goes " + F.inrLakh(-low.amount) + " short in the week of " + F.dayMonthLong(lowWeek.start) + "."],
-      ["Interface 28 · 600", "t-i28", "Suppliers owe you, ranked, with the bills behind each claim."],
-      ["Interface 22 · 500", "t-i22", "Code does the maths. The owner decides and hits send."],
-      ["Interface 16 · 600 caps", "t-cap", "Money suppliers owe · 13-week cash forecast"],
+  // ------------------------------------------------------------ 02 type shootout
+  function shootout() {
+    const s = section(2, "Type shootout", "Identical sample content in all three packs, on both surfaces. Pack A ships; B and C are loaded on this page only (fonts/shootout/), never by the app.");
+    const packs = [
+      ["A", "Chrome Editorial", "Anybody · Instrument Serif · Inter Tight · JetBrains Mono", "Production. Anybody's real width axis gives the kinetic hero; JetBrains Mono's numerals are wide, slashed and calm; the serif carries warmth."],
+      ["B", "Hardcore Cyber", "Unbounded · Fraunces · Sora · Space Mono", "Loud and round; Space Mono's numerals feel retro rather than financial, and Unbounded crowds long words."],
+      ["C", "Fashion Y2K", "Syne · Bodoni Moda · DM Sans · IBM Plex Mono", "Fashionable, but Bodoni's hairlines break up at small sizes on a projector, and Syne's widths are uneven in numbers."],
     ];
-    const list = el("div", { cls: "ty-list" });
-    rows.forEach(([k, cls, text]) => list.append(el("div", { cls: "ty-row" }, el("span", { cls: "ty-k num", text: k }), el("span", { cls: "ty-v " + cls, text }))));
-    const tab = el("div", { cls: "ty-tab num", attrs: { "aria-label": "Tabular numerals: closing cash by week" } },
-      d.weeks.slice(0, 7).map((w) => el("div", { cls: "ty-tr" }, el("span", { text: w.label }), el("span", { cls: w.closing < 0 ? "is-neg" : "", text: F.inr(w.closing) }))));
-    b.append(list, el("p", { cls: "st-cap", text: "Numerals 22 · IBM Plex Mono · tabular, so columns line up" }), tab);
-  }
-
-  // ------------------------------------------------------------------ 03 currency
-  function currency(d) {
-    const b = section(3, "Currency typography", "INR leads (about 70%), with Indian grouping and lakh wording. Other currencies are texture only: symbols and codes, never amounts.");
-    const low = d.summary.lowest;
-    const hero = el("div", { cls: "cu-hero" },
-      el("div", { cls: "cu-big num", text: F.inr(low.amount) }),
-      el("div", { cls: "shortfall-tag cu-tag" }, art.alertMark(22), el("span", { text: "Shortfall · week of " + d.weeks[low.week - 1].label })));
-    const strip = el("div", { cls: "cu-strip on-dark" },
-      el("div", {}, el("div", { cls: "cu-k", text: "Suppliers owe you" }), el("div", { cls: "cu-v num", text: F.inr(d.totals.owed) })),
-      el("div", {}, el("div", { cls: "cu-k", text: "Top 3 claims" }), el("div", { cls: "cu-v num", text: F.inr(d.totals.top3) })),
-      el("div", {}, el("div", { cls: "cu-k", text: "Headline form" }), el("div", { cls: "cu-v serif", text: F.inrLakh(-low.amount) })),
-      el("div", {}, el("div", { cls: "cu-k", text: "Axis form" }), el("div", { cls: "cu-v cu-axis num", text: [d.opening_balance, 0, low.amount].map(F.axis).join("  ") })));
-    const grouping = el("div", { cls: "cu-group num" },
-      [d.opening_balance, d.big_payments[0] ? d.big_payments[0].amount : d.totals.owed, d.weeks[12].closing_if_top3, d.summary.lowest_if_top3.amount]
-        .map((v) => el("span", { text: F.inr(v) })));
-    const other = el("div", { cls: "cu-other serif", attrs: { "aria-label": "Supporting currency texture" } },
-      ["$ USD", "€ EUR", "£ GBP", "¥ JPY", "AED"].map((t) => el("span", { text: t })));
-    b.append(hero, strip, el("p", { cls: "st-cap", text: "Indian grouping (from demo.json)" }), grouping,
-      el("p", { cls: "st-cap", text: "Supporting texture: symbols and codes only" }), other);
-  }
-
-  // ------------------------------------------------------------------ 04 ₹ glyph check
-  function glyphCheck() {
-    const b = section(4, "₹ glyph, verified", "Measured live in this browser: a face has its own ₹ if the sign keeps the same width whichever fallback follows it.");
-    const ctx = document.createElement("canvas").getContext("2d");
-    const width = (stack) => { ctx.font = stack; return ctx.measureText("₹").width; };
-    const cases = [
-      ["Instrument Serif 400", "400 64px 'Instrument Serif'", false],
-      ["Display stack (GC Rupee → Instrument Serif)", "400 64px 'GC Rupee', 'Instrument Serif'", true],
-      ["Inter Tight 400", "400 64px 'Inter Tight'", true], ["Inter Tight 500", "500 64px 'Inter Tight'", true], ["Inter Tight 600", "600 64px 'Inter Tight'", true],
-      ["IBM Plex Mono 400", "400 64px 'IBM Plex Mono'", true], ["IBM Plex Mono 500", "500 64px 'IBM Plex Mono'", true], ["IBM Plex Mono 600", "600 64px 'IBM Plex Mono'", true],
-    ];
-    const tbl = el("table", { cls: "gl-tbl" },
-      el("thead", {}, el("tr", {}, ["Face", "Sample", "Own ₹ glyph", "Used for money?"].map((t) => el("th", { text: t, attrs: { scope: "col" } })))));
-    const tb = el("tbody");
-    let allOk = true;
-    cases.forEach(([name, font, usedForMoney]) => {
-      const a = width(font + ", 'IBM Plex Mono'"), c = width(font + ", 'Inter Tight'");
-      const own = Math.abs(a - c) < 0.01;
-      const ok = own || !usedForMoney;
-      if (!ok) allOk = false;
-      const sample = el("span", { cls: "gl-sample", text: "₹" });
-      sample.style.font = font;
-      tb.append(el("tr", { cls: ok ? "" : "is-fail" },
-        el("td", { text: name }), el("td", {}, sample),
-        el("td", { text: own ? "Yes" : "No" }),
-        el("td", { text: usedForMoney ? (own ? "Yes · PASS" : "FAIL") : "No: ₹ comes from GC Rupee (Inter Tight)" })));
+    const sample = (surface) => el("div", { cls: "ts-card " + surface },
+      el("div", { cls: "ts-num", text: "1,248,500.00" }),
+      el("div", { cls: "ts-ser", text: "See the gap before it happens." }),
+      el("div", { cls: "ts-ui", text: "Thirteen weeks of cash, week by week, from the three files a distributor already has. Code does the maths; the owner decides." }),
+      el("div", { cls: "ts-lab", text: "Week 02 · Shortfall · Claim first" }));
+    packs.forEach(([k, name, faces, verdict]) => {
+      const col = el("div", { cls: "ts-col pack-" + k },
+        el("div", { cls: "ts-head" }, el("p", {}, el("b", { text: "Pack " + k + " · " + name }), el("br"), el("span", { cls: "mono-label", text: faces })),
+          k === "A" ? el("span", { cls: "chip chip-lime", text: "SHIPS" }) : el("span", { cls: "chip", text: "CANDIDATE" })),
+        el("div", { cls: "ts-card on-void" }, el("div", { cls: "ts-hero", text: "$€£¥₹" })),
+        el("div", { cls: "ts-grid" }, sample("on-void"), sample("on-pearl"), el("p", { cls: "ts-verdict", text: verdict })));
+      col.querySelector(".ts-hero").style.fontSize = "18vw";
+      s.append(col);
     });
-    tbl.append(tb);
-    document.documentElement.dataset.rupee = allOk ? "pass" : "fail";
-    b.append(tbl, el("p", { cls: "st-verdict" + (allOk ? "" : " is-fail"), text: allOk ? "PASS: every face that shows money has its own ₹; the serif borrows Inter Tight's through GC Rupee. No system font is ever used." : "FAIL: a money face is missing ₹." }));
+    return s;
   }
 
-  // ------------------------------------------------------------------ 05 cartons
-  function cartons() {
-    const b = section(5, "Cartons", "Each feature is a carton: paper-shade body, sage folds, ember tape, a front label with its number. Click one to open or close it. The dashboard uses variant " + GC.CONFIG.cartonVariant + " (set cartonVariant in gc-core.js).");
-    const row = (onDark) => {
-      const wrap = el("div", { cls: "ct-row" + (onDark ? " on-dark ct-row-dark" : "") });
-      [["A", "Flat front view"], ["B", "Subtle isometric"]].forEach(([v, label]) => {
-        [false, true].forEach((open) => {
-          const c = art.carton({ variant: v, id: "01", name: "Cash forecast", sub: "13 weeks" });
-          c.setOpen(open ? 1 : 0);
-          let state = open ? 1 : 0;
-          const btn = el("button", { cls: "ct-demo", attrs: { type: "button", "aria-pressed": String(open), "aria-label": "Variant " + v + ", " + (open ? "open" : "closed") + ". Toggle." } }, c.root);
-          btn.addEventListener("click", () => {
-            const to = state ? 0 : 1;
-            btn.setAttribute("aria-pressed", String(!!to));
-            const o = { p: state };
-            if (!GC.motion.on) { c.setOpen(to); state = to; return; }
-            gsap.to(o, { p: to, duration: 0.6, ease: to ? "power3.out" : "power2.inOut", onUpdate: () => c.setOpen(o.p), onComplete: () => { state = to; } });
-          });
-          wrap.append(el("figure", { cls: "ct-fig" }, btn, el("figcaption", { text: v + " · " + label + " · " + (open ? "open" : "closed") })));
-        });
+  // ------------------------------------------------------------ 03 currency glyph check
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  function hasGlyph(face, ch, weight, style) {
+    const w = (fb) => { ctx.font = (style || "normal") + " " + (weight || 400) + " 64px '" + face + "', " + fb; return ctx.measureText(ch).width; };
+    return Math.abs(w("monospace") - w("serif")) < 0.01 && Math.abs(w("monospace") - w("cursive")) < 0.01;
+  }
+  function glyphs() {
+    const s = section(3, "Currency glyphs, verified", "Measured live in this browser: a face owns a glyph when its width does not change whichever system fallback follows it. A missing glyph falls back to a verified shipped face (GC Rupee = Inter Tight's rupee sign, GC Mono Rupee = IBM Plex Mono's rupee sign), never a system font and never a tofu box.");
+    const faces = [["Anybody", 800, "normal", "var(--f-hero)", "GC Rupee"], ["Instrument Serif", 400, "normal", "var(--f-serif)", "GC Rupee"],
+      ["Inter Tight", 500, "normal", "var(--f-ui)", null], ["JetBrains Mono", 500, "normal", "var(--f-mono)", "GC Mono Rupee"]];
+    let missing = 0;
+    const rows = GC.CURRENCIES.map((c) => {
+      const cells = faces.map(([f, w, st, stack, fb]) => {
+        const chars = Array.from(c.sym).filter((ch) => /[^A-Za-z]/.test(ch));
+        const lacking = chars.filter((ch) => !hasGlyph(f, ch, w, st));
+        let status;
+        if (!lacking.length) status = el("span", { cls: "ok", text: "own" });
+        else if (fb && lacking.every((ch) => hasGlyph(fb, ch, 400))) status = el("span", { cls: "fb", text: "→ " + fb });
+        else { status = el("span", { cls: "bad", text: "MISSING: use " + c.code }); missing += 1; }
+        const sample = el("span", { cls: "gl-s", text: c.sym });
+        sample.style.fontFamily = stack;
+        sample.style.fontWeight = String(w);
+        return el("td", {}, sample, " ", status);
       });
-      return wrap;
-    };
-    b.append(row(false), row(true));
-  }
-
-  // ------------------------------------------------------------------ 06 money objects
-  function paintCanvas(kind, spec, scale) {
-    const { w, h } = GC.money.size(kind);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const c = el("canvas", { cls: "mo-c", attrs: { width: Math.ceil(w * scale * dpr) + 4, height: Math.ceil(h * scale * dpr) + 4, "aria-hidden": "true" } });
-    c.style.width = (w * scale + 4 / dpr) + "px";
-    const ctx = c.getContext("2d");
-    ctx.translate(2, 2); ctx.scale(scale * dpr, scale * dpr);
-    GC.money.paint(ctx, kind, spec);
-    return c;
-  }
-  function moneyObjects(d) {
-    const b = section(6, "Money layer objects", "Original, generic designs: guilloche linework, numerals and codes. No real banknote art, portraits, emblems or serial numbers. Paperwork figures come from demo.json.");
-    const grp = (title, nodes) => el("div", { cls: "mo-grp" }, el("h3", { cls: "mo-h", text: title }), el("div", { cls: "mo-row" }, nodes));
-    const N = GC.money.noteSpec;
-    b.append(
-      grp("Cash bundles", [paintCanvas("bundle", N(0, "paper"), 1.25), paintCanvas("bundle", N(1, "mint"), 1.25)]),
-      grp("Loose notes", [0, 1, 6, 2, 5].map((i, k) => paintCanvas("note", N(i, k % 2 ? "mint" : "paper"), 1.1))),
-      grp("Coins", [0, 1, 2, 3, 4].map((i) => paintCanvas("coin", N(i), 1.4))),
-      grp("Paperwork", GC.money.paperSpecs(d).map((s) => paintCanvas("paper", s, 1.15))));
-    // Live depth demo: FAR / MID / NEAR drifting on the Stage background.
-    const box = el("div", { cls: "mo-live on-dark" });
-    const canvas = el("canvas", { cls: "money-canvas", attrs: { "aria-hidden": "true" } });
-    const label = el("div", { cls: "mo-live-l" }, el("span", { text: "Live: far · mid · near (near blur is pre-rendered)" }));
-    box.append(canvas, label);
-    b.append(box);
-    requestAnimationFrame(() => {
-      const r = box.getBoundingClientRect();
-      const layer = new GC.money.MoneyLayer({ canvas, d, seed: 7, max: GC.lowPower ? 18 : 28, width: r.width, height: r.height,
-        avoid: () => [{ x: 16, y: r.height - 56, w: 520, h: 44 }] });
-      layer.resize(r.width, r.height, window.devicePixelRatio || 1);
-      layer.settle(3);
-      layer.start();
+      return el("tr", {}, el("th", { attrs: { scope: "row" } }, el("span", { cls: "num", text: c.code })), ...cells,
+        el("td", { cls: "num", text: GC.fmtCurrency(1248500, c.code, c.locale) }));
     });
+    const tbl = el("div", { cls: "tile-table-w" }, el("table", { cls: "tile-table" },
+      el("thead", {}, el("tr", {}, ["Code", ...faces.map((f) => f[0]), "Intl.NumberFormat (own locale, specimen only)"].map((t) => el("th", { text: t, attrs: { scope: "col" } })))),
+      el("tbody", {}, rows)));
+    s.append(tbl, el("p", { cls: "tile-verdict" + (missing ? " is-fail" : ""), text: missing ? "FAIL: " + missing + " glyph(s) would need an ISO code." : "PASS: every symbol renders from a shipped face (own glyph or verified fallback). No conversion anywhere; the demo's amounts stay in INR." }));
+    return s;
   }
 
-  // ------------------------------------------------------------------ 07 kinetic headline
-  function kinetic(d) {
-    const b = section(7, "Kinetic headline", "Letter-split reveal with a tracking and weight shift. One hero motion per view; numbers never wobble.");
-    const low = d.summary.lowest;
-    const band = el("div", { cls: "kn-band on-dark" });
-    const line1 = el("div", { cls: "kn-1 serif", text: "Cash goes" });
-    const line2 = el("div", { cls: "kn-2 num", text: F.inrLakh(-low.amount).replace(" lakh", "") });
-    const line3 = el("div", { cls: "kn-3 serif is-italic", text: "lakh short." });
-    const replay = el("button", { cls: "btn-dark", text: "Replay", attrs: { type: "button" } });
-    band.append(line1, el("div", { cls: "kn-row" }, line2, line3), replay);
-    b.append(band);
-    let tl = null;
-    const play = () => {
-      if (tl) tl.kill();
-      gsap.set([line1, line2, line3], { clearProps: "all" });
-      if (!GC.motion.on) return;
-      const s1 = new window.SplitText(line1, { type: "chars" });
-      const s3 = new window.SplitText(line3, { type: "chars" });
-      tl = gsap.timeline();
-      tl.from(s1.chars, { yPercent: 110, opacity: 0, duration: 0.7, ease: "expo.out", stagger: 0.03 })
-        .from(line2, { scale: 0.86, opacity: 0, letterSpacing: "0.2em", duration: 0.9, ease: "expo.out" }, 0.25)
-        .from(s3.chars, { yPercent: 100, opacity: 0, duration: 0.6, ease: "expo.out", stagger: 0.025 }, 0.55);
-    };
-    replay.addEventListener("click", play);
-    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { play(); io.disconnect(); } }, { threshold: 0.5 }).observe(band);
-  }
-
-  // ------------------------------------------------------------------ 08 scroll demo
-  function scrollDemo(d) {
-    const b = section(8, "Scroll interaction", "Scroll inside the box: the number counts in integer rupees (Indian grouping throughout) and the line reveals. It always ends on the exact figure.");
-    const box = el("div", { cls: "sc-box", attrs: { tabindex: "0", "aria-label": "Scroll demo" } });
-    const stick = el("div", { cls: "sc-stick" });
-    const k = el("div", { cls: "sc-k", text: "Suppliers owe you" });
-    const v = el("div", { cls: "sc-v num", text: F.inr(d.totals.owed) });
-    const bar = el("div", { cls: "sc-bar" });
-    const words = "Ranked by amount, then oldest first. Every claim shows its bills.".split(" ").map((w) => el("span", { cls: "sc-w", text: w + " " }));
-    stick.append(k, v, bar, el("p", { cls: "sc-line" }, words));
-    const inner = el("div", { cls: "sc-inner" }, stick, el("div", { cls: "sc-space", text: "Keep scrolling ↓" }));
-    box.append(inner);
-    b.append(box);
-    const total = d.totals.owed;
-    const apply = (p) => {
-      v.textContent = F.inr(p >= 1 ? total : Math.round(total * p)); // display interpolation only; ends exact
-      bar.style.transform = "scaleX(" + p.toFixed(3) + ")";
-      words.forEach((w, i) => { w.style.opacity = (GC.clamp(p * words.length * 1.3 - i, 0, 1) * 0.85 + 0.15).toFixed(2); });
-    };
-    if (window.ScrollTrigger) {
-      gsap.registerPlugin(window.ScrollTrigger);
-      window.ScrollTrigger.create({ scroller: box, trigger: inner, start: "top top", end: "bottom bottom", onUpdate: (st) => apply(GC.motion.on ? st.progress : 1) });
-      apply(GC.motion.on ? 0 : 1);
-    } else apply(1);
-    GC.motion.onChange((on) => { if (!on) apply(1); });
-  }
-
-  // ------------------------------------------------------------------ 09 contrast (computed)
+  // ------------------------------------------------------------ 04 contrast (computed from the live tokens)
   function contrast() {
-    const b = section(9, "Contrast, computed", "Ratios are calculated here with the WCAG formula from the live token values (opacity blended onto the background). AA: 4.5 normal text, 3 large text and meaningful UI.");
-    const H = (n) => GC.color.hex(tokenHex(n));
-    const pairs = [
-      ["paper", 1, "forest", "Stage body text, headlines", "text"],
-      ["paper", 0.7, "forest", "Stage secondary text", "text"],
-      ["mint", 1, "forest", "Stage highlights, positive cash", "text"],
-      ["forest", 1, "paper", "Dashboard ink", "text"],
-      ["sage", 1, "paper", "Dashboard secondary text", "text"],
-      ["forest", 1, "paper-shade", "Carton labels", "text"],
-      ["sage", 1, "paper-shade", "Carton small print", "text"],
-      ["forest", 1, "mint", "Top-3 rows, mint chips", "text"],
-      ["paper", 1, "slate", "Deep surfaces", "text"],
-      ["forest", 1, "ember", "Text on ember: large or bold only", "large"],
-      ["paper", 1, "ember", "Tape labels: large or bold only", "large"],
-      ["ember", 1, "forest", "Ember on Stage: large only (stamps)", "large"],
-      ["alert", 1, "paper", "Alert as text: large or bold only", "large"],
-      ["alert", 1, "forest", "Alert hatch on Stage: supplementary; the paper zero line (11:1) and the \u201cShortfall\u201d label carry the meaning", "supp"],
-      ["ember", 1, "paper", "Focus accent, tape (non-text)", "ui"],
-      ["sage", 1, "forest", "NOT USED: invisible on forest", "never"],
-      ["slate", 1, "forest", "NOT USED: invisible on forest", "never"],
-      ["ember", 1, "paper", "NOT USED as body text on paper", "never"],
-      ["alert", 1, "forest", "NOT USED as text (never red text on forest)", "never"],
+    const s = section(4, "Contrast, computed", "WCAG 2.x ratios calculated here from the CSS token values. Rules: text ≥ 4.5:1, large text and meaningful graphics ≥ 3:1. Pairs marked 'never as text' are banned in the build, whatever their ratio.");
+    const C = GC.color;
+    const PAIRS = [
+      ["pearl", "void", "text"], ["chrome", "void", "text"], ["cyan", "void", "text"], ["lime", "void", "text"], ["lilac", "void", "text"], ["alert", "void", "text"],
+      ["violet", "void", "never"], ["steel", "void", "never"],
+      ["pearl", "ink", "text"], ["chrome", "ink", "text"], ["cyan", "ink", "text"], ["lime", "ink", "text"], ["lilac", "ink", "text"], ["alert", "ink", "text"], ["steel", "ink", "never"],
+      ["ink", "pearl", "text"], ["steel", "pearl", "text"], ["violet", "pearl", "text"], ["alert", "pearl", "large"],
+      ["lime", "pearl", "never"], ["cyan", "pearl", "never"], ["lilac", "pearl", "never"],
+      ["void", "lime", "text"], ["void", "cyan", "text"], ["void", "lilac", "text"], ["void", "alert", "text"], ["pearl", "violet", "text"], ["void", "chrome", "text"],
     ];
-    const tbl = el("table", { cls: "co-tbl" }, el("thead", {}, el("tr", {}, ["Foreground", "Background", "Ratio", "Rule", "Verdict", "Used for"].map((t) => el("th", { text: t, attrs: { scope: "col" } })))));
-    const tb = el("tbody");
-    let failures = 0, notes = 0;
-    pairs.forEach(([fg, a, bg, use, kind]) => {
-      const bgc = H(bg), fgc = a < 1 ? GC.color.blend(H(fg), bgc, a) : H(fg);
-      const r = GC.color.ratio(fgc, bgc);
-      const need = kind === "text" ? 4.5 : kind === "large" || kind === "ui" || kind === "supp" ? 3 : 0;
-      const meets = r >= need;
-      const pass = kind === "never" || kind === "supp" ? true : meets;
-      if (!pass) failures++;
-      if (kind === "supp" && !meets) notes++;
-      const verdict = kind === "never" ? "Rule: not used" : kind === "supp" && !meets ? "BELOW 3:1 \u00b7 supplementary only" : pass ? (kind === "text" ? "PASS AA" : kind === "large" ? "PASS AA large" : "PASS 3:1 UI") : "FAIL";
-      const sw = el("span", { cls: "co-sw" }, el("span", { text: "Aa" }));
-      sw.style.color = "rgb(" + fgc.join(" ") + ")"; sw.style.background = "rgb(" + bgc.join(" ") + ")";
-      tb.append(el("tr", { cls: pass ? "" : "is-fail" },
-        el("td", {}, sw, el("span", { text: " --" + fg + (a < 1 ? " " + Math.round(a * 100) + "%" : "") })),
-        el("td", { text: "--" + bg }), el("td", { cls: "num", text: r.toFixed(2) + ":1" }),
-        el("td", { text: kind === "text" ? "4.5" : kind === "never" ? "n/a" : "3.0" }),
-        el("td", { text: verdict }), el("td", { text: use })));
+    let fails = 0;
+    const rows = PAIRS.map(([fg, bg, rule]) => {
+      const r = C.ratio(C.hex(css("--" + fg)), C.hex(css("--" + bg)));
+      const need = rule === "text" ? 4.5 : rule === "large" ? 3 : 0;
+      const pass = rule === "never" ? true : r >= need;
+      if (!pass) fails += 1;
+      const sample = el("span", { cls: "ct-sample", text: "Aa 0123" });
+      sample.style.color = "var(--" + fg + ")";
+      sample.style.background = "var(--" + bg + ")";
+      return el("tr", {}, el("td", {}, sample), el("td", { cls: "num", text: fg + " on " + bg }), el("td", { cls: "num", text: r.toFixed(2) + ":1" }),
+        el("td", { text: rule === "text" ? "Body text" : rule === "large" ? "Large / bold, labelled" : "Never as text" }),
+        el("td", {}, el("span", { cls: rule === "never" ? "fb" : pass ? "ok" : "bad", text: rule === "never" ? "BANNED AS TEXT" : pass ? "PASS" : "FAIL" })));
     });
-    tbl.append(tb);
-    document.documentElement.dataset.contrast = failures ? "fail" : "pass";
-    document.documentElement.dataset.contrastNotes = String(notes);
-    b.append(tbl, el("p", { cls: "st-verdict" + (failures ? " is-fail" : ""), text: failures ? failures + " pair(s) fail." : "PASS: every pair used for text or required UI meets its rule. Pairs that fail are never used that way." + (notes ? " " + notes + " supplementary graphic is below 3:1 and is never the only signal." : "") }));
+    s.append(el("div", { cls: "tile-table-w" }, el("table", { cls: "tile-table" },
+      el("thead", {}, el("tr", {}, ["Sample", "Pair", "Ratio", "Allowed use", "Result"].map((t) => el("th", { text: t, attrs: { scope: "col" } })))), el("tbody", {}, rows))),
+    el("p", { cls: "tile-verdict" + (fails ? " is-fail" : ""), text: fails ? "FAIL: " + fails + " allowed pair(s) below the bar." : "PASS: every allowed text pair meets WCAG AA. Failing pairs (violet/steel on dark, lime/cyan/lilac on pearl) are banned as text in the build." }));
+    return s;
   }
 
-  // ------------------------------------------------------------------ 10/11 treatments
-  function treatments(d) {
-    const b = section(10, "Stage and Dashboard treatments", "Dark Stage for the projector (forest, paper type, mint highlight). Light Dashboard for close reading (paper, forest ink). Same tokens, different jobs.");
-    const low = d.summary.lowest;
-    // Stage sample: a 1920x1080 composition drawn at a third of its size.
-    const stage = el("div", { cls: "tr-stage on-dark", attrs: { "aria-label": "Stage treatment sample" } });
-    const inner = el("div", { cls: "tr-stage-in" });
-    const ch = art.chart(d, { w: 1728, h: 350, theme: "dark" });
-    ch.root.classList.add("abs"); ch.root.style.left = "96px"; ch.root.style.top = "316px"; ch.root.style.width = "1728px";
-    inner.append(
-      GC.place(el("div", { cls: "s-title serif", text: "Next " + d.weeks.length + " weeks" }), { x: 96, y: 96 }),
-      GC.place(el("div", { cls: "s-lead serif", text: "Cash goes " + F.inrLakh(-low.amount) + " short in the week of " + F.dayMonthLong(d.weeks[low.week - 1].start) + "." }), { x: 760, y: 110, w: 1060 }),
-      ch.root,
-      GC.place(el("div", { cls: "sf-card" }, el("div", { cls: "shortfall-tag" }, art.alertMark(26), el("span", { text: "Shortfall · week of " + d.weeks[low.week - 1].label })), el("div", { cls: "sf-num num", text: F.inr(low.amount) })), { x: 96, y: 730 }));
-    stage.append(inner);
-    // Dashboard sample: a carton row and an open panel slice.
-    const dash = el("div", { cls: "tr-dash", attrs: { "aria-label": "Dashboard treatment sample" } });
-    const row = el("div", { cls: "tr-cartons" });
-    [["01", "Cash forecast"], ["02", "Money owed"], ["03", "What-if"], ["04", "Claim messages"]].forEach(([id, name]) => {
-      const c = art.carton({ variant: GC.CONFIG.cartonVariant, id, name });
-      row.append(el("div", { cls: "tr-ct" }, c.root));
+  // ------------------------------------------------------------ 05 cartons (live)
+  function cartons(d) {
+    const s = section(5, "Carton constellation", "Live specimen: four CSS-3D cartons (one per real feature) in a spatial constellation, one shared elliptical money orbit (coins, generic notes, bundles, invoices, credit notes, documents). Hover slows it; click, Enter or Space selects a carton and raises the panel; Esc, Close or a click outside returns.");
+    const box = el("div", { cls: "tile-cst" }, el("p", { cls: "tile-cst-note mono-label", text: "Specimen · fictional data" }));
+    const cst = el("div", { cls: "cst", attrs: { role: "group", "aria-label": "Specimen cartons" } });
+    const scene = el("div", { cls: "cst-scene" });
+    const orbitHost = el("div", { cls: "orbit", attrs: { "aria-hidden": "true" } });
+    scene.append(orbitHost);
+    const POSES = [{ x: -300, y: -112, z: 40, rx: -14, ry: 26, rz: -3 }, { x: 132, y: -150, z: -120, rx: -18, ry: -24, rz: 4 }, { x: -116, y: 128, z: -30, rx: -10, ry: 30, rz: 2 }, { x: 306, y: 92, z: 80, rx: -16, ry: -30, rz: -5 }];
+    const items = art.FEATURES.map((f, i) => {
+      const c = art.carton(f);
+      const slot = el("div", { cls: "cst-slot" }, c.btn);
+      scene.append(slot);
+      return Object.assign(c, { f, slot, pose: POSES[i] });
     });
-    const list = el("div", { cls: "tr-list" }, d.claims.slice(0, 3).map((c) => el("div", { cls: "tr-claim" + (c.top3 ? " is-top" : "") },
-      el("span", { cls: "num", text: F.pad2(c.rank) }), el("span", { cls: "tr-sup", text: c.supplier }), el("span", { cls: "num tr-amt", text: F.inr(c.amount) }))));
-    dash.append(row, el("div", { cls: "tr-panel" },
-      el("div", { cls: "tr-tape", text: "02 · Money owed" }),
-      el("div", { cls: "tr-head" }, el("span", { cls: "serif tr-big", text: "Suppliers owe you" }), el("span", { cls: "num tr-tot", text: F.inr(d.totals.owed) })), list));
-    b.append(el("div", { cls: "tr-grid" }, stage, dash));
-    // Scale the stage sample to its box.
-    const fit = () => { const s = stage.clientWidth / 1920; inner.style.transform = "scale(" + s + ")"; stage.style.height = Math.round(1080 * s) + "px"; };
-    fit();
-    window.addEventListener("resize", fit, { passive: true });
+    cst.append(scene);
+    box.append(cst);
+    s.append(box);
+    const gsap = window.gsap;
+    const orbit = GC.createOrbit(orbitHost, { faceZone: 0.8 });
+    let scale = 1, open = null;
+    const lay = () => {
+      scale = GC.clamp(cst.clientWidth / 1000, 0.42, 1.05);
+      scene.style.transform = "scale(" + scale.toFixed(3) + ")";
+      orbit.size(1100);
+      items.forEach((c) => { if (!open) gsap.set(c.slot, { x: c.pose.x, y: c.pose.y, z: c.pose.z, rotationX: c.pose.rx, rotationY: c.pose.ry, rotationZ: c.pose.rz }); });
+    };
+    requestAnimationFrame(lay);
+    window.addEventListener("resize", lay, { passive: true });
+    items.forEach((c, i) => {
+      if (GC.motion.on) gsap.to(c.float, { y: i % 2 ? 12 : -12, rotationY: i % 2 ? -5 : 5, duration: 4.2 + i * 0.55, ease: "sine.inOut", yoyo: true, repeat: -1 });
+      c.btn.addEventListener("pointerenter", () => orbit.slow(true));
+      c.btn.addEventListener("pointerleave", () => orbit.slow(false));
+    });
+    const panel = GC.featurePanel({ d });
+    document.body.append(panel.veil, panel.node);
+    const close = () => {
+      if (!open) return;
+      const c = open; open = null;
+      panel.close(GC.motion.on);
+      gsap.to(c.slot, { x: c.pose.x, y: c.pose.y, z: c.pose.z, rotationX: c.pose.rx, rotationY: c.pose.ry, rotationZ: c.pose.rz, scale: 1, duration: GC.motion.on ? 0.8 : 0, ease: "expo.inOut" });
+      items.forEach((o) => gsap.to(o.slot, { opacity: 1, duration: 0.6 }));
+      orbit.dimTo(1);
+      box.classList.remove("is-focus");
+      document.documentElement.classList.remove("panel-open");
+      c.btn.setAttribute("aria-expanded", "false");
+      c.btn.focus({ preventScroll: true });
+    };
+    panel.onClose(close);
+    items.forEach((c) => c.btn.addEventListener("click", () => {
+      if (open) { close(); return; }
+      open = c;
+      box.scrollIntoView({ block: "start" });
+      document.documentElement.classList.add("panel-open");
+      box.classList.add("is-focus");
+      const r = c.slot.getBoundingClientRect(), b = box.getBoundingClientRect();
+      const dx = (b.left + b.width / 2 - (r.left + r.width / 2)) / scale, dy = (b.top + Math.min(160, b.height * 0.22) - (r.top + r.height / 2)) / scale;
+      gsap.to(c.slot, { x: c.pose.x + dx, y: c.pose.y + dy, z: 60, rotationX: -12, rotationY: -20, rotationZ: 0, duration: GC.motion.on ? 0.9 : 0, ease: "expo.inOut" });
+      items.forEach((o) => { if (o !== c) gsap.to(o.slot, { opacity: 0, duration: 0.5 }); });
+      orbit.dimTo(0.22);
+      c.btn.setAttribute("aria-expanded", "true");
+      panel.open(c.f, GC.motion.on, c.btn);
+    }));
+    return s;
   }
 
-  function motionFlag() {
-    const flag = document.getElementById("motion-flag");
-    const set = (on) => { flag.textContent = on ? "Motion on" : "Motion off (press M)"; flag.classList.add("is-shown"); clearTimeout(set.t); if (on) set.t = setTimeout(() => flag.classList.remove("is-shown"), 1400); };
-    GC.motion.onChange(set);
-    window.addEventListener("keydown", (e) => { if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey) GC.motion.toggle(); });
-    GC.motion.sync();
-    if (!GC.motion.on) set(false);
+  // ------------------------------------------------------------ 06 hero type
+  function heroType() {
+    const s = section(6, "Hero type: solid vs chrome", "Chrome-gradient type is limited to two moments (the Stage opening and the outro). Everything else stays solid pearl for reading.");
+    s.append(el("div", { cls: "hero-cmp" },
+      el("div", {}, el("p", { cls: "mono-label", text: "Solid pearl" }), el("p", { cls: "hw", text: "GAPCAST" })),
+      el("div", {}, el("p", { cls: "mono-label", text: "Chrome gradient · Pearl → Chrome → Steel → Pearl" }), el("p", { cls: "hw chrome-type", text: "GAPCAST" }))));
+    return s;
   }
 
-  function start() {
+  // ------------------------------------------------------------ 07 dashboard specimen
+  function dashboard(d) {
+    const F = GC.fmt;
+    const low = d.summary.lowest, lw = d.weeks[low.week - 1];
+    const s = section(7, "Dashboard specimen", "Pearl editorial workspace: forecast first, a compact metric strip, the claims ledger and the right-side detail drawer. Same data as the app.");
+    const ch = art.chart({ weeks: d.weeks, theme: "light", height: 420, ariaLabel: "13-week cash forecast specimen" });
+    ch.dots[low.week - 1].classList.add("is-sel");
+    const m = (k, v, sub, cls) => el("li", { cls: "d-m " + (cls || "") }, el("span", { cls: "d-m-k mono-label", text: k }), el("span", { cls: "d-m-v num", text: v }), el("span", { cls: "d-m-s", text: sub }));
+    const left = el("div", {},
+      el("h3", { cls: "d-lead serif" }, "Cash goes ", el("span", { cls: "d-lead-em", text: F.inrLakh(-low.amount) + " short" }), " in the week of " + F.dayMonthLong(lw.start) + "."),
+      el("ul", { cls: "d-metrics" }, m("Cash today", F.inr(d.opening_balance), "Bank balance"), m("Lowest closing", F.inr(low.amount), "Shortfall · week of " + lw.label, "is-short"), m("Owed to you", F.inr(d.totals.owed), d.claims.length + " open claims")),
+      el("figure", { cls: "d-chart" }, ch.node),
+      el("table", { cls: "tile-mini" }, el("tbody", {}, d.claims.slice(0, 3).map((c) => el("tr", {}, el("td", { cls: "num", text: String(c.rank).padStart(2, "0") }), el("td", { text: c.supplier }),
+        el("td", {}, el("span", { cls: "chip chip-violet", text: "Claim first" })), el("td", { cls: "num", text: F.inr(c.amount) }))))));
+    const c = d.claims[0];
+    const drawer = el("div", { cls: "tile-drawer" },
+      el("div", { cls: "dr-h" }, el("div", {}, el("span", { cls: "chip chip-violet", text: "Claim 01 · claim first" }), el("h3", { cls: "dr-title", text: c.supplier }))),
+      el("div", { cls: "dr-body" }, el("div", { cls: "dr-amt" }, el("span", { cls: "mono-label", text: "Owed to you" }), el("span", { cls: "dr-amt-v num", text: F.inr(c.amount) })),
+        el("pre", { cls: "dr-msg", text: c.message })));
+    s.append(el("div", { cls: "tile-light" }, el("div", { cls: "tile-dash" }, left, drawer)));
+    return s;
+  }
+
+  function main() {
     const note = document.getElementById("boot-note");
     if (note) note.remove();
+    window.gsap.registerPlugin(window.DrawSVGPlugin);
+    GC.motion.sync();
+    const flag = document.getElementById("motion-flag");
+    GC.motion.onChange((on) => { flag.textContent = on ? "Motion on" : "Motion reduced"; flag.classList.add("is-shown"); setTimeout(() => flag.classList.remove("is-shown"), 1600); });
+    window.addEventListener("keydown", (e) => { if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey) GC.motion.toggle(); });
     let d;
-    try { d = GC.loadDemo(); } catch (e) {
-      document.getElementById("st").append(el("p", { cls: "st-verdict is-fail", text: "Demo data failed its check. Run the engine again." }));
-      return;
-    }
-    GC.fontsReady().then(() => {
-      tokens(); type(d); currency(d); glyphCheck(); cartons(); moneyObjects(d); kinetic(d); scrollDemo(d); contrast(); treatments(d);
-      motionFlag();
+    try { d = GC.loadDemo(); } catch (e) { document.getElementById("tile").append(el("p", { text: "Demo data failed its safety check." })); return; }
+    GC.loadedDemo = d;
+    GC.fontsReady().then(() => document.fonts.load("800 64px 'Unbounded'")).then(() => Promise.all(["400 64px 'Space Mono'", "italic 400 64px Fraunces", "400 64px Sora", "800 64px Syne", "italic 400 64px 'Bodoni Moda'", "400 64px 'DM Sans'", "400 64px 'IBM Plex Mono'"].map((f) => document.fonts.load(f, "1,248$€£¥₹").catch(() => null)))).then(() => {
+      const root = document.getElementById("tile");
+      root.append(colour(), shootout(), glyphs(), contrast(), cartons(d), heroType(), dashboard(d));
       document.documentElement.dataset.ready = "1";
     });
   }
-  start();
+  main();
 })();

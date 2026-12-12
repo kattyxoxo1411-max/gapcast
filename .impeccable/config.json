@@ -50,6 +50,12 @@
         ],
         "createdAt": "2026-12-11T21:09:08.487Z",
         "reason": "frozen backup of the first design, kept unchanged on purpose (redesign spec: never delete or alter old files); same brief §6.3 ticker already sanctioned for site/index.html"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-12-12T11:01:34.770Z",
+        "reason": "User's redesign brief names Fraunces in font pack B; used only in the styletile type shootout, never by the app"
       }
     ]
   }

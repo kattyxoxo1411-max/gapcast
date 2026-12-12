@@ -1008,3 +1008,13 @@ The contrast table is computed in the page from the live CSS (`styletile.html`, 
 - `python -m pytest -q`, `python scripts/check_static.py` (now also bans `fetch`, XMLHttpRequest and ES modules), `node scripts/font_check.mjs`, `node scripts/test_validate.mjs`.
 - `node scripts/shoot.mjs all` (style tile, Stage at 1280×720 to 3840×2160, Dashboard at 3 sizes, file://, fonts, keys, palette), `stage --reduced`, `dashboard --reduced`, `loop`, `perf`. Screenshots go to `design/screenshots/redesign/`; measured fps to `design/perf-redesign.json`.
 - Not done: tablet and phone layouts (spec Phase 6).
+
+## 18. Redesign 2: "Chrome Editorial" (12 Dec 2026)
+
+Replaces the look in §17; data, maths, validator, security rules and the nine scenes are unchanged. Direction: Swiss editorial × Y2K chrome × refined cyberpunk × premium fintech.
+
+- **Colour:** only void #08070F, ink #14112B, pearl #F3F1FA, chrome #C7CCDA, steel #5B6280, cyan #00E5FF, lime #C8FF2E, lilac #BBA9FF, violet #6A3DF5, alert #FF2A6D. Stage on void, Dashboard on pearl. Cyan, lime and lilac never as text on pearl; a shortfall on pearl = ink digits + alert diamond + the word "Shortfall".
+- **Type (pack A):** Anybody (hero, variable width), Instrument Serif (editorial lines), Inter Tight (UI), JetBrains Mono (numbers), Saira Stencil One (carton print only). Packs B and C live in `fonts/shootout/` for `styletile.html` only.
+- **Stage:** natural scroll; sticky bar with 01–09, pause, replay, motion, Dashboard. Scene 1 holds four CSS-3D cartons (one per real feature) in one shared money orbit; a carton opens a bottom panel.
+- **Dashboard:** forecast first, metric strip, chart + weekly detail, claims overview, ledger, 55vw drawer (full screen on phones).
+- **Check page:** `styletile.html` computes the glyph and contrast tables live from the shipped fonts and tokens.

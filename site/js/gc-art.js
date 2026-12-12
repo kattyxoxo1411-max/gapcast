@@ -1,295 +1,202 @@
-// GapCast art kit: SVG cartons (variant A flat front view, variant B subtle isometric), the cash chart,
-// and small icons. Flat vector, 2-3 tonal steps per object, hairline details. Palette tokens only.
-// Built with createElementNS (GC.svg); no HTML strings.
+// GapCast art (classic script): icons, barcode, CSS-3D FMCG cartons, original money objects, the 13-week chart.
+// Every node is built with createElement/createElementNS + textContent (GAPCAST_BUILD.md §10.2).
 (function () {
   "use strict";
   const GC = window.GC;
-  const { svg, svgText } = GC;
-  const art = (GC.art = Object.create(null));
-  let uid = 0;
+  const { el, svg } = GC;
+  const art = Object.create(null);
+  GC.art = art;
 
-  // Palette values for SVG attributes (same hex as css/tokens.css; tests check they match).
-  const P = (art.P = Object.freeze({
-    forest: "#003B2F", mint: "#C8F2E4", paper: "#F3F0E8", paperShade: "#F1EEE3", sage: "#4B5A50",
-    slate: "#303B33", ember: "#F4510B", alert: "#F21D24", alertPress: "#F20B0B",
-  }));
-
-  // ------------------------------------------------------------------ icons
-  art.check = (size, color) => svg("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true", class: "ico" },
-    svg("path", { d: "M4 12.5l5 5L20 6.5", fill: "none", stroke: color || "currentColor", "stroke-width": 2.6, "stroke-linecap": "square" }));
-  art.arrow = (w, h, color, sw) => svg("svg", { width: w, height: h, viewBox: "0 0 " + w + " " + h, "aria-hidden": "true", class: "ico" },
-    svg("path", { d: "M0 " + h / 2 + "H" + (w - sw) + "M" + (w - h / 2) + " " + sw / 2 + "L" + (w - sw / 2) + " " + h / 2 + "L" + (w - h / 2) + " " + (h - sw / 2),
-      fill: "none", stroke: color || "currentColor", "stroke-width": sw || 3 }));
-  art.close = (size, color) => svg("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true", class: "ico" },
-    svg("path", { d: "M5 5l14 14M19 5L5 19", fill: "none", stroke: color || "currentColor", "stroke-width": 2.4 }));
-  art.crosshair = (size, color) => svg("svg", { width: size, height: size, viewBox: "0 0 32 32", "aria-hidden": "true", class: "ico" },
-    svg("circle", { cx: 16, cy: 16, r: 8, fill: "none", stroke: color, "stroke-width": 1.2 }),
-    svg("path", { d: "M16 0V32M0 16H32", stroke: color, "stroke-width": 1.2 }));
-  /** Alert marker: a small alert-coloured triangle with a paper "!" (never the only indicator: always with a label). */
-  art.alertMark = (size) => svg("svg", { width: size, height: size, viewBox: "0 0 24 24", "aria-hidden": "true", class: "ico alert-mark" },
-    svg("path", { d: "M12 2L23 21H1Z", fill: P.alert }),
-    svg("path", { d: "M12 8.5V14.5M12 16.6V18.6", stroke: P.paper, "stroke-width": 2.4 }));
-  /** Decorative barcode, deterministic from a text (no data meaning). */
-  art.barcode = (text, w, h, color) => {
-    const g = svg("svg", { width: w, height: h, viewBox: "0 0 " + w + " " + h, "aria-hidden": "true", class: "ico" });
-    let x = 0, i = 0;
-    while (x < w - 2) {
-      const c = text.charCodeAt(i++ % text.length);
-      const bw = 1 + (c % 3), gap = 1 + ((c >> 2) % 3);
-      g.append(svg("rect", { x, y: 0, width: bw, height: h, fill: color }));
-      x += bw + gap;
+  // ---------------------------------------------------------------- icons (one stroke family: 1.75 px, round caps)
+  const ICONS = {
+    arrow: ["M4 12h15", "M13 6l6 6-6 6"],
+    back: ["M20 12H5", "M11 6l-6 6 6 6"],
+    close: ["M6 6l12 12", "M18 6L6 18"],
+    pause: ["M8 5v14", "M16 5v14"],
+    play: ["M7 5l12 7-12 7z"],
+    replay: ["M4 12a8 8 0 1 0 2.4-5.7", "M4 4v5h5"],
+    motion: ["M3 12h3l3-7 6 14 3-7h3"],
+    gear: ["M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z", "M19 12l2-1-1-3-2 .2-1.3-1.3.2-2-3-1-1 2h-1.8l-1-2-3 1 .2 2L6 7.2 4 7 3 10l2 1v2l-2 1 1 3 2-.2 1.3 1.3-.2 2 3 1 1-2h1.8l1 2 3-1-.2-2 1.3-1.3 2 .2 1-3-2-1z"],
+    check: ["M5 12.5l4.5 4.5L19 7.5"],
+    copy: ["M9 9h10v10H9z", "M5 15V5h10"],
+    chevron: ["M6 9l6 6 6-6"],
+    up: ["M12 19V5", "M6 11l6-6 6 6"],
+    down: ["M12 5v14", "M6 13l6 6 6-6"],
+    grid: ["M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"],
+    chart: ["M4 19h16", "M5 15l4-5 4 3 6-8"],
+    list: ["M9 6h11", "M9 12h11", "M9 18h11", "M4 6h1", "M4 12h1", "M4 18h1"],
+    doc: ["M7 3h7l4 4v14H7z", "M14 3v4h4", "M10 12h5", "M10 16h5"],
+    split: ["M4 18l6-8 4 4 6-9", "M14 5h6v6"],
+  };
+  art.icon = function icon(name, size, cls) {
+    const s = size || 20;
+    const node = svg("svg", { width: s, height: s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.75,
+      "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false", class: cls || "ico" });
+    (ICONS[name] || []).forEach((d) => node.append(svg("path", { d, fill: name === "play" ? "currentColor" : "none" })));
+    return node;
+  };
+  /** Four-point sparkle (Y2K motif). */
+  art.spark = function spark(size, cls) {
+    const s = size || 16;
+    return svg("svg", { width: s, height: s, viewBox: "0 0 24 24", class: "spark " + (cls || ""), "aria-hidden": "true", focusable: "false" },
+      svg("path", { d: "M12 0C12.8 7.6 16.4 11.2 24 12 16.4 12.8 12.8 16.4 12 24 11.2 16.4 7.6 12.8 0 12 7.6 11.2 11.2 7.6 12 0Z", fill: "currentColor" }));
+  };
+  /** Original decorative barcode (seeded, not a real code). */
+  art.barcode = function barcode(w, h, seed, cls) {
+    const r = GC.rng(seed || 7);
+    const g = svg("svg", { width: w, height: h, viewBox: "0 0 " + w + " " + h, class: "barcode " + (cls || ""), "aria-hidden": "true", focusable: "false" });
+    let x = 0;
+    while (x < w) {
+      const bw = 1 + Math.floor(r() * 3);
+      if (r() > 0.38) g.append(svg("rect", { x, y: 0, width: bw, height: h, fill: "currentColor" }));
+      x += bw + 1;
     }
     return g;
   };
-  /** "This side up" mark: two hairline arrows (classic carton print). */
-  function sideUp(x, y, s, color) {
-    const d = "M" + (x) + " " + (y + s) + "V" + y + "M" + (x - s * 0.3) + " " + (y + s * 0.3) + "L" + x + " " + y + "L" + (x + s * 0.3) + " " + (y + s * 0.3);
-    const d2 = "M" + (x + s * 0.7) + " " + (y + s) + "V" + y + "M" + (x + s * 0.4) + " " + (y + s * 0.3) + "L" + (x + s * 0.7) + " " + y + "L" + (x + s) + " " + (y + s * 0.3);
-    return svg("path", { d: d + d2 + "M" + (x - s * 0.3) + " " + (y + s * 1.25) + "H" + (x + s), fill: "none", stroke: color, "stroke-width": 1.1 });
-  }
-
-  // ------------------------------------------------------------------ cartons
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const ptsLerp = (A, B, t) => A.map((p, i) => [lerp(p[0], B[i][0], t), lerp(p[1], B[i][1], t)]);
-  const ptsAttr = (pts) => pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-
-  function labelBlock(g, id, name, sub, x, y, w, h) {
-    g.append(
-      svg("rect", { x, y, width: w, height: h, fill: P.paper, stroke: P.sage, "stroke-width": 1 }),
-      svg("rect", { x, y, width: 6, height: h, fill: P.ember }),
-      svgText({ x: x + 16, y: y + 30, class: "ct-id", fill: P.forest }, id),
-      svg("path", { d: "M" + (x + 16) + " " + (y + 40) + "H" + (x + w - 12), stroke: P.sage, "stroke-width": 0.8 }),
-      svgText({ x: x + 16, y: y + 62, class: "ct-name", fill: P.forest }, name),
-      svgText({ x: x + 16, y: y + 82, class: "ct-sub", fill: P.sage }, sub || ""));
-  }
-
-  /**
-   * carton({variant: "A"|"B", id: "01", name: "Cash forecast", sub: "13 weeks", label: true})
-   * -> { root, setOpen(p 0..1), glint, variant }.  setOpen moves the flaps (hinge) and the cut tape.
-   */
-  art.carton = function carton(opts) {
-    const o = Object.assign({ variant: "A", id: "", name: "", sub: "", label: true }, opts);
-    return o.variant === "B" ? cartonB(o) : cartonA(o);
+  /** Registration crosshair. */
+  art.cross = function cross(size, cls) {
+    const s = size || 18;
+    return svg("svg", { width: s, height: s, viewBox: "0 0 18 18", class: cls || "", "aria-hidden": "true", focusable: "false" },
+      svg("circle", { cx: 9, cy: 9, r: 4.5, fill: "none", stroke: "currentColor", "stroke-width": 1 }),
+      svg("path", { d: "M9 0v18M0 9h18", stroke: "currentColor", "stroke-width": 1 }));
   };
 
-  function cartonA(o) {
-    const id = "ct" + (++uid);
-    const root = svg("svg", { viewBox: "0 0 240 236", class: "carton carton-a", "aria-hidden": "true", focusable: "false" });
-    const glintGrad = svg("linearGradient", { id: id + "-gl", x1: 0, x2: 1, y1: 0, y2: 0 },
-      svg("stop", { offset: 0, "stop-color": P.paper, "stop-opacity": 0 }),
-      svg("stop", { offset: 0.5, "stop-color": P.paper, "stop-opacity": 0.55 }),
-      svg("stop", { offset: 1, "stop-color": P.paper, "stop-opacity": 0 }));
-    const clip = svg("clipPath", { id: id + "-tape" }, svg("rect", { x: 108, y: 54, width: 24, height: 76 }));
-    root.append(svg("defs", {}, glintGrad, clip));
+  // ---------------------------------------------------------------- the four feature cartons (CSS 3D)
+  // One carton per real GapCast feature (GAPCAST_BUILD.md §17.3). Names come from the product, not invented.
+  art.FEATURES = Object.freeze([
+    { n: 1, id: "forecast", title: "Cash forecast", line: "13 weeks ahead" },
+    { n: 2, id: "owed", title: "Money owed", line: "Claims, ranked" },
+    { n: 3, id: "whatif", title: "What-if", line: "If the top 3 pay" },
+    { n: 4, id: "messages", title: "Claim messages", line: "Drafted, not sent" },
+  ].map(Object.freeze));
 
-    // Flaps (behind the body top edge). Closed: flat on the top edge. Open: hinged up and outwards.
-    const L0 = [[10, 66], [120, 66], [120, 66], [10, 66]];
-    const L1 = [[10, 66], [120, 66], [100, 14], [-2, 26]];
-    const R0 = [[120, 66], [230, 66], [230, 66], [120, 66]];
-    const R1 = [[120, 66], [230, 66], [242, 26], [140, 14]];
-    const inner = svg("rect", { x: 10, y: 58, width: 220, height: 8, fill: P.slate, opacity: 0 });
-    const flapL = svg("polygon", { points: ptsAttr(L0), fill: P.paperShade, stroke: P.sage, "stroke-width": 1.1 });
-    const flapR = svg("polygon", { points: ptsAttr(R0), fill: P.paperShade, stroke: P.sage, "stroke-width": 1.1 });
-    const flapShadeL = svg("polygon", { points: ptsAttr(L0), fill: P.sage, opacity: 0.16 });
-    const flapShadeR = svg("polygon", { points: ptsAttr(R0), fill: P.sage, opacity: 0.1 });
-    root.append(inner, flapL, flapShadeL, flapR, flapShadeR);
-
-    // Body: front face + tonal steps + fold lines.
-    root.append(
-      svg("rect", { x: 10, y: 66, width: 220, height: 160, fill: P.paperShade, stroke: P.sage, "stroke-width": 1.2 }),
-      svg("rect", { x: 10, y: 66, width: 220, height: 22, fill: P.sage, opacity: 0.12 }),
-      svg("rect", { x: 10, y: 212, width: 220, height: 14, fill: P.sage, opacity: 0.08 }),
-      svg("path", { d: "M10 88H230M120 66V88M10 66L22 88M230 66L218 88", stroke: P.sage, "stroke-width": 0.8, fill: "none" }));
-    // Tape over the seam; the top part is "cut" when the flaps open.
-    const tapeTop = svg("rect", { x: 108, y: 54, width: 24, height: 34, fill: P.ember });
-    const tapeLow = svg("rect", { x: 108, y: 88, width: 24, height: 42, fill: P.ember });
-    const glint = svg("rect", { x: 92, y: 54, width: 22, height: 76, fill: "url(#" + id + "-gl)", class: "ct-glint", "clip-path": "url(#" + id + "-tape)" });
-    root.append(tapeTop, tapeLow, glint, svg("path", { d: "M108 130H132", stroke: P.slate, "stroke-width": 0.8, opacity: 0.35 }));
-    // Print: label, "this side up", barcode.
-    if (o.label) labelBlock(root, o.id, o.name, o.sub, 22, 120, 150, 94);
-    root.append(sideUp(190, 140, 22, P.sage));
-    const bc = art.barcode(o.id + o.name, 40, 22, P.sage);
-    bc.setAttribute("x", 184); bc.setAttribute("y", 188);
-    root.append(bc);
-
-    function setOpen(p) {
-      const t = GC.clamp(p, 0, 1);
-      const l = ptsAttr(ptsLerp(L0, L1, t)), r = ptsAttr(ptsLerp(R0, R1, t));
-      flapL.setAttribute("points", l); flapShadeL.setAttribute("points", l);
-      flapR.setAttribute("points", r); flapShadeR.setAttribute("points", r);
-      inner.setAttribute("opacity", (0.55 * t).toFixed(3));
-      tapeTop.setAttribute("opacity", (1 - t).toFixed(3));
-    }
-    setOpen(0);
-    return { root, setOpen, glint, variant: "A" };
+  function handlingMarks() {
+    const g = svg("svg", { width: 34, height: 18, viewBox: "0 0 34 18", class: "cf-marks", "aria-hidden": "true", focusable: "false" });
+    [3, 13].forEach((x) => g.append(svg("path", { d: "M" + (x + 3) + " 17V4M" + x + " 7l3-4 3 4", stroke: "currentColor", "stroke-width": 1.4, fill: "none", "stroke-linecap": "round" })));
+    g.append(svg("rect", { x: 23, y: 3, width: 10, height: 14, fill: "none", stroke: "currentColor", "stroke-width": 1.2 }));
+    g.append(svg("path", { d: "M23 8h10M28 3v14", stroke: "currentColor", "stroke-width": 1 }));
+    return g;
   }
+  const pad2 = (n) => String(n).padStart(2, "0");
+  /** A carton: <button> > float > body(6 faces) + ground shadow. Labels are live DOM text, so they stay crisp. */
+  art.carton = function carton(f) {
+    const id = "GC-" + pad2(f.n);
+    const front = el("div", { cls: "cf cf-front" },
+      el("div", { cls: "cf-tape-front", attrs: { "aria-hidden": "true" } }),
+      el("div", { cls: "cf-plate" },
+        el("span", { cls: "cf-no", text: pad2(f.n) }),
+        el("span", { cls: "cf-title", text: f.title }),
+        el("span", { cls: "cf-line", text: f.line })),
+      el("div", { cls: "cf-foot", attrs: { "aria-hidden": "true" } },
+        el("span", { cls: "cf-id", text: id }), handlingMarks(), art.barcode(54, 16, 11 + f.n * 7, "cf-bar")));
+    const right = el("div", { cls: "cf cf-right", attrs: { "aria-hidden": "true" } },
+      el("span", { cls: "cf-side-no", text: pad2(f.n) }), el("span", { cls: "cf-side-word", text: "GAPCAST" }),
+      el("span", { cls: "cf-side-meta", text: "THIS WAY UP · 13WK" }));
+    const left = el("div", { cls: "cf cf-left", attrs: { "aria-hidden": "true" } }, el("span", { cls: "cf-side-meta", text: "PALLET " + pad2(f.n) + "/04" }));
+    const top = el("div", { cls: "cf cf-top", attrs: { "aria-hidden": "true" } }, el("div", { cls: "cf-tape-top" }), el("div", { cls: "cf-seam" }));
+    const back = el("div", { cls: "cf cf-back", attrs: { "aria-hidden": "true" } }, el("div", { cls: "cf-tape-front" }));
+    const bottom = el("div", { cls: "cf cf-bottom", attrs: { "aria-hidden": "true" } });
+    const body = el("div", { cls: "carton-body" }, front, back, right, left, top, bottom);
+    const float = el("div", { cls: "carton-float" }, body);
+    const btn = el("button", { cls: "carton", attrs: { type: "button", "aria-label": pad2(f.n) + " " + f.title + ": " + f.line + ". Open details", "aria-haspopup": "dialog" }, data: { n: f.n, feature: f.id } },
+      el("div", { cls: "carton-shadow", attrs: { "aria-hidden": "true" } }), float);
+    return { btn, float, body, front };
+  };
 
-  function cartonB(o) {
-    const id = "ct" + (++uid);
-    const root = svg("svg", { viewBox: "-20 0 280 250", class: "carton carton-b", "aria-hidden": "true", focusable: "false" });
-    const glintGrad = svg("linearGradient", { id: id + "-gl", x1: 0, x2: 1, y1: 0, y2: 0 },
-      svg("stop", { offset: 0, "stop-color": P.paper, "stop-opacity": 0 }),
-      svg("stop", { offset: 0.5, "stop-color": P.paper, "stop-opacity": 0.55 }),
-      svg("stop", { offset: 1, "stop-color": P.paper, "stop-opacity": 0 }));
-    const clip = svg("clipPath", { id: id + "-tape" }, svg("polygon", { points: "86,98 104,100 104,150 86,148" }));
-    root.append(svg("defs", {}, glintGrad, clip));
-    // Faces (3 tonal steps): top lightest (paper), front paper-shade, side paper-shade + sage.
-    const A = [20, 92], B = [170, 112], C = [240, 86], D = [90, 66];
-    const mAB = [95, 102], mDC = [165, 76];
-    const inner = svg("polygon", { points: ptsAttr([A, B, C, D]), fill: P.slate, opacity: 0 });
-    root.append(inner);
-    // Flaps: closed = the two halves of the top face. Each hinges on its outer edge (A-D left, B-C right),
-    // so that edge stays fixed while the free edge swings up and out.
-    const R0h = [B, C, mDC, mAB], R1h = [B, C, [C[0] + 18, C[1] - 70], [B[0] + 12, B[1] - 78]];
-    const L0h = [A, D, mDC, mAB], L1h = [A, D, [D[0] - 34, D[1] - 66], [A[0] - 40, A[1] - 74]];
-    const flapL = svg("polygon", { points: ptsAttr(L0h), fill: P.paper, stroke: P.sage, "stroke-width": 1.1 });
-    const flapR = svg("polygon", { points: ptsAttr(R0h), fill: P.paper, stroke: P.sage, "stroke-width": 1.1 });
-    const front = svg("polygon", { points: ptsAttr([A, B, [170, 228], [20, 208]]), fill: P.paperShade, stroke: P.sage, "stroke-width": 1.2 });
-    const side = svg("polygon", { points: ptsAttr([B, C, [240, 200], [170, 228]]), fill: P.paperShade, stroke: P.sage, "stroke-width": 1.2 });
-    const sideShade = svg("polygon", { points: ptsAttr([B, C, [240, 200], [170, 228]]), fill: P.sage, opacity: 0.2 });
-    root.append(front, side, sideShade,
-      svg("path", { d: "M20 192L170 212L240 186", stroke: P.sage, "stroke-width": 0.8, fill: "none", opacity: 0.6 }));
-    // Tape: along the top seam (part of the flaps, so it fades as they open) and down the front face.
-    const tapeTop = svg("polygon", { points: "86,98 104,100 174,74 156,72", fill: P.ember });
-    const tapeFront = svg("polygon", { points: "86,98 104,100 104,150 86,148", fill: P.ember });
-    const glint = svg("rect", { x: 70, y: 96, width: 20, height: 56, fill: "url(#" + id + "-gl)", class: "ct-glint", "clip-path": "url(#" + id + "-tape)" });
-    root.append(flapL, flapR, tapeTop, tapeFront, glint);
-    if (o.label) {
-      const lg = svg("g", { transform: "matrix(1 0.1333 0 1 20 92)" });
-      labelBlock(lg, o.id, o.name, o.sub, 10, 16, 132, 94); // local front face is 150 x 116
-      root.append(lg);
+  // ---------------------------------------------------------------- original money objects for the shared orbit
+  // Generic designs only: no real banknote art, portraits or emblems. Codes/symbols from GC.CURRENCIES.
+  function guilloche(w, h) {
+    const g = svg("svg", { width: w, height: h, viewBox: "0 0 " + w + " " + h, class: "mo-guil", "aria-hidden": "true", focusable: "false" });
+    for (let i = 0; i < 5; i++) {
+      const y = 6 + i * ((h - 12) / 4);
+      g.append(svg("path", { d: "M0 " + y + " Q " + w * 0.25 + " " + (y - 5) + " " + w * 0.5 + " " + y + " T " + w + " " + y, fill: "none", stroke: "currentColor", "stroke-width": 0.6 }));
     }
-    const sideMarks = svg("g", { transform: "matrix(1 -0.371 0 1 170 112)" }, sideUp(24, 44, 20, P.sage));
-    root.append(sideMarks);
-
-    function setOpen(p) {
-      const t = GC.clamp(p, 0, 1);
-      flapL.setAttribute("points", ptsAttr(ptsLerp(L0h, L1h, t)));
-      flapR.setAttribute("points", ptsAttr(ptsLerp(R0h, R1h, t)));
-      inner.setAttribute("opacity", (0.6 * t).toFixed(3));
-      tapeTop.setAttribute("opacity", (1 - t).toFixed(3));
-    }
-    setOpen(0);
-    return { root, setOpen, glint, variant: "B" };
+    g.append(svg("circle", { cx: w * 0.72, cy: h / 2, r: h * 0.28, fill: "none", stroke: "currentColor", "stroke-width": 0.8 }));
+    return g;
   }
+  art.moneyObject = function moneyObject(kind, cur) {
+    switch (kind) {
+      case "coin": return el("div", { cls: "mo mo-coin", attrs: { "aria-hidden": "true" } }, el("span", { cls: "mo-sym" + (cur.sym.length > 2 ? " is-code" : ""), text: cur.sym }));
+      case "note": return el("div", { cls: "mo mo-note", attrs: { "aria-hidden": "true" } }, guilloche(84, 40), el("span", { cls: "mo-code", text: cur.code }), art.spark(9, "mo-spark"));
+      case "bundle": return el("div", { cls: "mo mo-bundle", attrs: { "aria-hidden": "true" } },
+        el("i", { cls: "mo-b3" }), el("i", { cls: "mo-b2" }), el("div", { cls: "mo-b1" }, guilloche(70, 34), el("span", { cls: "mo-band", text: cur.code })));
+      case "invoice": return el("div", { cls: "mo mo-paper", attrs: { "aria-hidden": "true" } }, el("span", { cls: "mo-paper-h", text: "INVOICE" }),
+        el("i", { cls: "mo-ln" }), el("i", { cls: "mo-ln s" }), el("i", { cls: "mo-ln" }), art.barcode(28, 6, 5, "mo-pbar"));
+      case "credit": return el("div", { cls: "mo mo-slip", attrs: { "aria-hidden": "true" } }, el("span", { cls: "mo-slip-h", text: "CREDIT NOTE" }), el("span", { cls: "mo-stamp", text: "CLAIM" }));
+      default: return el("div", { cls: "mo mo-doc", attrs: { "aria-hidden": "true" } }, el("i", { cls: "mo-fold" }), el("i", { cls: "mo-ln" }), el("i", { cls: "mo-ln s" }), el("i", { cls: "mo-ln" }));
+    }
+  };
 
-  // ------------------------------------------------------------------ cash chart
+  // ---------------------------------------------------------------- the 13-week chart (one line, real values only)
   /**
-   * chart(doc, {w, h, theme: "dark"|"light", labelSize, axisW, labelH, weekStep})
-   * Plots the engine's precomputed closings; JS does no money maths. Below zero is always shown the same way:
-   * an alert hatch under the zero line, the word "Shortfall" and true minus signs.
+   * chart({ weeks, values, theme, height, interactive, ariaLabel })
+   * Straight segments between the real weekly closings: no smoothing, no invented points.
    */
-  art.chart = function chart(doc, opt) {
-    const o = Object.assign({ theme: "dark", labelSize: 28, axisW: 128, labelH: 50, weekStep: 1, shortfallLabel: true }, opt);
-    const { w, h } = o;
-    const LAKH = 100000, HALF = LAKH / 2;
-    const id = "ch" + (++uid);
-    const now = doc.weeks.map((wk) => wk.closing);
-    const top3 = doc.weeks.map((wk) => wk.closing_if_top3);
-    const all = now.concat(top3);
-    const lo = Math.floor((Math.min.apply(null, all) - LAKH / 5) / HALF) * HALF;
-    const hi = Math.ceil((Math.max.apply(null, all) + LAKH / 5) / HALF) * HALF;
-    const tick0 = Math.ceil(lo / LAKH) * LAKH;
-    const px0 = o.axisW, px1 = w - Math.max(28, Math.ceil(o.labelSize * 1.9)), py0 = 16, py1 = h - o.labelH;
-    const n = doc.weeks.length;
-    const xFor = (i) => px0 + (i * (px1 - px0)) / (n - 1);
-    const yFor = (v) => py0 + ((hi - v) / (hi - lo)) * (py1 - py0);
-    const zeroY = yFor(0);
-    const root = svg("svg", { viewBox: "0 0 " + w + " " + h, class: "chart chart-" + o.theme, role: "img",
-      "aria-label": n + "-week cash forecast chart. The same numbers are in the table of weeks." });
-    const hatchId = id + "-hatch", belowId = id + "-below", areaId = id + "-area", revealId = id + "-reveal";
-    const areaPath = svg("path", { d: "" });
-    const revealRect = svg("rect", { x: px0, y: 0, width: px1 - px0 + 20, height: h });
-    root.append(svg("defs", {},
-      svg("pattern", { id: hatchId, width: 14, height: 14, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
-        svg("rect", { x: 0, y: 0, width: 4, height: 14, fill: P.alert })),
-      svg("clipPath", { id: belowId }, svg("rect", { x: px0, y: zeroY, width: px1 - px0, height: py1 - zeroY + 20 })),
-      svg("clipPath", { id: areaId }, areaPath),
-      svg("clipPath", { id: revealId }, revealRect)));
-    root.append(svg("rect", { x: 0, y: 0, width: w, height: h, class: "ch-plate" }));
+  art.chart = function chart(o) {
+    const F = GC.fmt;
+    const W = 1200, H = o.height || 460, padL = 86, padR = 28, padT = 28, padB = 54;
+    const weeks = o.weeks;
+    const LAKH = 1e5;
+    const all = weeks.map((w) => w.closing).concat(weeks.map((w) => w.closing_if_top3));
+    const lo = Math.floor(Math.min(0, ...all) / LAKH) * LAKH - LAKH / 2;
+    const hi = Math.ceil(Math.max(0, ...all) / LAKH) * LAKH;
+    const x = (i) => padL + (i * (W - padL - padR)) / (weeks.length - 1);
+    const y = (v) => padT + ((hi - v) * (H - padT - padB)) / (hi - lo);
+    const uid = "c" + Math.floor(Math.random() * 1e9).toString(36);
+    const root = svg("svg", { viewBox: "0 0 " + W + " " + H, class: "gc-chart is-" + (o.theme || "dark"), role: "img", "aria-label": o.ariaLabel || "13-week cash forecast" });
+    const defs = svg("defs", {},
+      svg("pattern", { id: uid + "h", width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
+        svg("rect", { width: 3, height: 9, class: "ch-hatch" })),
+      svg("clipPath", { id: uid + "b" }, svg("rect", { x: 0, y: y(0), width: W, height: H - y(0) })));
+    root.append(defs);
     const grid = svg("g", { class: "ch-grid" });
-    const axisLabels = svg("g", { class: "ch-axis" });
-    for (let v = tick0; v <= hi; v += LAKH) {
-      if (v !== 0) grid.append(svg("line", { x1: px0, x2: px1, y1: yFor(v), y2: yFor(v), class: "ch-gridline" }));
-      axisLabels.append(svgText({ x: px0 - 16, y: yFor(v), class: "ch-label", "text-anchor": "end", "dominant-baseline": "central", "font-size": o.labelSize }, GC.fmt.axis(v)));
+    for (let v = Math.ceil(lo / LAKH) * LAKH; v <= hi; v += LAKH) {
+      grid.append(svg("line", { x1: padL, x2: W - padR, y1: y(v), y2: y(v), class: v === 0 ? "ch-zero" : "ch-gl" }));
+      grid.append(GC.svgText({ x: padL - 14, y: y(v) + 5, class: "ch-yl", "text-anchor": "end" }, F.axis(v)));
     }
-    const weekLabels = svg("g", { class: "ch-weeks" });
-    doc.weeks.forEach((wk, i) => {
-      if (i % o.weekStep) return;
-      weekLabels.append(svgText({ x: xFor(i), y: h - 10, class: "ch-label ch-week", "text-anchor": "middle", "font-size": o.labelSize }, wk.label));
+    weeks.forEach((w, i) => {
+      grid.append(svg("line", { x1: x(i), x2: x(i), y1: H - padB + 8, y2: H - padB + 14, class: "ch-tick" }));
+      grid.append(GC.svgText({ x: x(i), y: H - padB + 34, class: "ch-xl", "text-anchor": "middle" }, w.label));
     });
-    root.append(grid, axisLabels, weekLabels);
-    const hatchRect = svg("rect", { x: px0 - 60, y: py0 - 60, width: px1 - px0 + 120, height: py1 - py0 + 120, fill: "url(#" + hatchId + ")", class: "ch-hatch" });
-    const hatchG = svg("g", { "clip-path": "url(#" + belowId + ")" },
-      svg("g", { "clip-path": "url(#" + areaId + ")" }, svg("g", { "clip-path": "url(#" + revealId + ")" }, hatchRect)));
-    root.append(hatchG);
-    const zeroLine = svg("line", { x1: px0, x2: px1, y1: zeroY, y2: zeroY, class: "ch-zero" });
-    const ghost = svg("path", { d: "", class: "ch-ghost" });
-    const line = svg("path", { d: "", class: "ch-line" });
-    root.append(zeroLine, ghost, line);
-    const points = doc.weeks.map(() => svg("circle", { r: 9, class: "ch-point" }));
-    const pointsG = svg("g", { class: "ch-points" }, points);
-    root.append(pointsG);
-    // "Shortfall" label inside the hatched region (word + alert marker, never colour alone).
-    let shortfall = null;
-    if (o.shortfallLabel) {
-      const lowI = doc.summary.lowest.week - 1;
-      const sx = xFor(lowI) + 18, sy = Math.min(py1 - 12, zeroY + 46);
-      shortfall = svg("g", { class: "ch-shortfall" },
-        svg("rect", { x: sx - 6, y: sy - 30, width: o.labelSize * 6.4, height: 40, class: "ch-sf-plate" }),
-        svg("path", { d: "M" + (sx + 6) + " " + (sy - 24) + "l10 18h-20z", fill: P.alert }),
-        svgText({ x: sx + 22, y: sy - 4, class: "ch-sf-text", "font-size": o.labelSize * 0.86 }, "Shortfall"));
-      root.append(shortfall);
+    root.append(grid);
+    const area = svg("path", { class: "ch-below", fill: "url(#" + uid + "h)", "clip-path": "url(#" + uid + "b)" });
+    const ghost = svg("path", { class: "ch-ghost" });
+    const line = svg("path", { class: "ch-line" });
+    const pts = svg("g", { class: "ch-pts" });
+    root.append(area, ghost, line, pts);
+    const shortLbl = GC.svgText({ x: W - padR, y: Math.min(H - padB - 8, y(0) + 26), class: "ch-short", "text-anchor": "end" }, "Below zero = shortfall");
+    root.append(shortLbl);
+    const dots = weeks.map((w, i) => {
+      const g = svg("g", { class: "ch-pt", "data-i": i });
+      g.append(svg("circle", { r: 16, class: "ch-hit" }), svg("circle", { r: 5.5, class: "ch-dot" }));
+      pts.append(g);
+      return g;
+    });
+    let cur = (o.values || weeks.map((w) => w.closing)).slice();
+    const pathD = (vals) => vals.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    function draw(vals) {
+      line.setAttribute("d", pathD(vals));
+      area.setAttribute("d", pathD(vals) + " L" + x(vals.length - 1) + " " + y(0) + " L" + x(0) + " " + y(0) + " Z");
+      dots.forEach((g, i) => {
+        g.setAttribute("transform", "translate(" + x(i).toFixed(1) + " " + y(vals[i]).toFixed(1) + ")");
+        g.classList.toggle("is-neg", vals[i] < 0);
+      });
     }
-    const pathFor = (vals) => vals.map((v, i) => (i ? "L" : "M") + xFor(i).toFixed(1) + " " + yFor(v).toFixed(1)).join(" ");
-    function setValues(vals) {
-      const d = pathFor(vals);
-      line.setAttribute("d", d);
-      areaPath.setAttribute("d", d + " L" + xFor(n - 1).toFixed(1) + " " + zeroY.toFixed(1) + " L" + xFor(0).toFixed(1) + " " + zeroY.toFixed(1) + " Z");
-      vals.forEach((v, i) => { points[i].setAttribute("cx", xFor(i).toFixed(1)); points[i].setAttribute("cy", yFor(v).toFixed(1)); });
-    }
-    function setGhost(vals) { ghost.setAttribute("d", vals ? pathFor(vals) : ""); }
-    setValues(now);
-    return {
-      root, line, ghost, points, hatchRect, revealRect, zeroLine, weekLabels, axisLabels, grid, areaPath, shortfall,
-      now, top3, setValues, setGhost, xFor, yFor,
-      plot: { x0: px0, x1: px1, y0: py0, y1: py1, zeroY },
-      lengthFraction(i, vals) {
-        vals = vals || now;
-        let total = 0, upto = 0;
-        for (let k = 1; k < n; k++) {
-          const seg = Math.hypot(xFor(k) - xFor(k - 1), yFor(vals[k]) - yFor(vals[k - 1]));
-          total += seg;
-          if (k <= i) upto += seg;
-        }
-        return upto / total;
+    draw(cur);
+    const api = {
+      node: root, line, area, ghost, dots, x, y, W, H, padT, padB,
+      get values() { return cur.slice(); },
+      showGhost(vals) { if (vals) ghost.setAttribute("d", pathD(vals)); root.classList.toggle("has-ghost", !!vals); },
+      /** Tween the 13 values (integers at rest) and rebuild the path every frame. */
+      setValues(vals, dur) {
+        const target = vals.slice();
+        if (!dur || !GC.motion.on || !window.gsap) { cur = target; draw(cur); return null; }
+        const from = cur.slice(), st = { t: 0 };
+        return window.gsap.to(st, { t: 1, duration: dur, ease: "power3.inOut",
+          onUpdate: () => draw(from.map((v, i) => v + (target[i] - v) * st.t)), onComplete: () => { cur = target; draw(cur); } });
       },
-      hatchPeriodX: 14 * Math.SQRT2,
+      pointXY(i) { return { x: x(i), y: y(cur[i]) }; },
     };
-  };
-
-  /**
-   * The four features of GapCast (GAPCAST_BUILD.md §1), one carton each. Nothing else gets a carton.
-   * Labels are words or counts read from demo.json; no figure is invented.
-   */
-  art.features = function features(d) {
-    return [
-      { id: "01", key: "forecast", name: "Cash forecast", sub: d.weeks.length + " weeks" },
-      { id: "02", key: "owed", name: "Money owed", sub: d.claims.length + " claims" },
-      { id: "03", key: "whatif", name: "What-if", sub: "top 3 paid" },
-      { id: "04", key: "messages", name: "Claim messages", sub: "drafts" },
-    ];
-  };
-
-  /** Visually hidden table of the weeks (the chart's text alternative). */
-  art.weeksTable = function weeksTable(d) {
-    const { el } = GC, F = GC.fmt;
-    const th = (t) => el("th", { text: t, attrs: { scope: "col" } });
-    return el("table", { cls: "vh" },
-      el("caption", { text: "Cash forecast, " + d.weeks.length + " weeks from " + F.longDate(d.meta.as_of) + " (fictional)" }),
-      el("thead", {}, el("tr", {}, th("Week of"), th("Cash in"), th("Cash out"), th("Closing cash"), th("Closing if top 3 claims paid"))),
-      el("tbody", {}, d.weeks.map((w) => el("tr", {},
-        el("th", { text: w.label, attrs: { scope: "row" } }), el("td", { text: F.inr(w.cash_in) }), el("td", { text: F.inr(w.cash_out) }),
-        el("td", { text: F.inr(w.closing) }), el("td", { text: F.inr(w.closing_if_top3) })))));
+    return api;
   };
 })();

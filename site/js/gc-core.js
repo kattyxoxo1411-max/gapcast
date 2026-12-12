@@ -20,11 +20,25 @@
     cursorHideMs: 1500,
     transitionSec: 0.5,
     typeCharsPerSec: 40,
-    // Carton look on the dashboard: "A" = flat front view, "B" = subtle isometric. Both are in styletile.html.
-    cartonVariant: "A",
-    // Money layer: most particles at once. Low-power machines (≤ 2 cores or ≤ 4 GB) get the smaller number.
-    money: Object.freeze({ desktop: 60, lowPower: 25, seed: 2026 }),
+    // Shared money orbit around the carton constellation: object count (low-power machines get fewer) and seconds per turn.
+    orbit: Object.freeze({ desktop: 16, lowPower: 10, secondsPerTurn: 64 }),
   });
+
+  // ---------------------------------------------------------------- world currencies (texture only: symbols and codes)
+  // GapCast's amounts stay in the demo's base currency (INR). These twelve are decoration and never carry an amount
+  // except the style tile's clearly labelled specimen number. No conversion happens anywhere.
+  GC.CURRENCIES = Object.freeze([
+    { code: "USD", sym: "$", locale: "en-US" }, { code: "EUR", sym: "€", locale: "de-DE" },
+    { code: "GBP", sym: "£", locale: "en-GB" }, { code: "JPY", sym: "¥", locale: "ja-JP" },
+    { code: "INR", sym: "₹", locale: "en-IN" }, { code: "BRL", sym: "R$", locale: "pt-BR" },
+    { code: "AED", sym: "AED", locale: "en-AE" }, { code: "CHF", sym: "CHF", locale: "de-CH" },
+    { code: "CNY", sym: "CN¥", locale: "zh-CN" }, { code: "SGD", sym: "S$", locale: "en-SG" },
+    { code: "ZAR", sym: "R", locale: "en-ZA" }, { code: "MXN", sym: "MX$", locale: "es-MX" },
+  ].map(Object.freeze));
+  /** Format a specimen number in a currency's own locale (style tile only). Offline: Intl ships with the browser. */
+  GC.fmtCurrency = function fmtCurrency(value, code, locale) {
+    try { return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(value); } catch (e) { return code + " " + value; }
+  };
 
   // ---------------------------------------------------------------- formatting (mirrors engine/money.py)
   const MINUS = "−"; // U+2212 MINUS SIGN
@@ -343,11 +357,15 @@
   /** Wait until every face GapCast uses is loaded, so nothing renders in a fallback font. */
   GC.fontsReady = function fontsReady() {
     const faces = [
-      ["400 96px 'Instrument Serif'", "Aa0−"], ["italic 400 96px 'Instrument Serif'", "Aa"], ["400 96px 'GC Rupee'", "₹"],
+      ["800 96px 'Anybody'", "GAPCAST0−"], ["400 96px 'Instrument Serif'", "Aa0−"], ["italic 400 96px 'Instrument Serif'", "Aa"],
+      ["400 96px 'GC Rupee'", "₹"], ["400 32px 'GC Mono Rupee'", "₹"],
       ["400 32px 'Inter Tight'", "Aa0₹"], ["500 32px 'Inter Tight'", "Aa0₹"], ["600 32px 'Inter Tight'", "Aa0₹"],
-      ["400 32px 'IBM Plex Mono'", "A0−₹"], ["500 32px 'IBM Plex Mono'", "A0−₹"], ["600 32px 'IBM Plex Mono'", "A0−₹"],
+      ["400 32px 'JetBrains Mono'", "A0−€"], ["500 32px 'JetBrains Mono'", "A0−€"], ["700 32px 'JetBrains Mono'", "A0−"],
+      ["400 32px 'Saira Stencil One'", "GC01"],
     ];
-    return Promise.all(faces.map((f) => document.fonts.load(f[0], f[1]))).then(() => document.fonts.ready);
+    const all = Promise.all(faces.map((f) => document.fonts.load(f[0], f[1]).catch(() => null))).then(() => document.fonts.ready);
+    // Never block the page for more than 2.5 s on a slow disk: the metric-matched fallbacks keep the layout still.
+    return Promise.race([all, new Promise((r) => setTimeout(r, 2500))]);
   };
 
   // ---------------------------------------------------------------- colour maths (WCAG 2.x)

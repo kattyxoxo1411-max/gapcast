@@ -1,6 +1,6 @@
 # GapCast
 (Created by Khushboo Bhargava) 
-A 98-second animated pitch (Stage mode) plus a one-screen dashboard (Dashboard mode) for the Mesa challenge. It runs offline on this laptop, and all data is fictional.
+A nine-scene scrolling story (Stage mode) plus a one-screen dashboard (Dashboard mode) for the Mesa challenge. It runs offline on this laptop, and all data is fictional.
 
 **See the gap. Claim the cash.** It gives a 13-week cash forecast for an FMCG distributor and shows the money suppliers owe them, ranked, with a drafted claim message. Code does the maths. The owner decides and hits send.
 
@@ -17,7 +17,7 @@ No server? Double-click `site/index.html` (or `site/styletile.html`). It also wo
 - Stage (the pitch): https://kattyxoxo1411-max.github.io/gapcast/
 - Dashboard: https://kattyxoxo1411-max.github.io/gapcast/?mode=dashboard
 
-GitHub Pages serves the `gh-pages` branch, which holds only the `site/` folder. It is public. Made for laptop screens; the phone layout is not built yet.
+GitHub Pages serves the `gh-pages` branch, which holds only the `site/` folder. It is public. Made for laptop screens; also checked on a 390 px phone.
 
 After you change the site and commit on `main`, update the link (Git Bash):
 
@@ -28,34 +28,35 @@ git push origin "$(git subtree split --prefix site main)":refs/heads/gh-pages
 
 ## Keys (Stage mode)
 
+The story scrolls normally (mouse, trackpad, touch). Nothing moves on its own.
+
 | Key | Does |
 |---|---|
-| → Space PageDown Enter | Next. The first press finishes an entrance, the second moves on |
-| ← PageUp Backspace | Previous scene (shown finished) |
+| → PageDown J | Next scene |
+| ← PageUp K | Previous scene |
 | 1–9 | Jump to a scene |
-| A | Auto-advance on/off (loops 9 → 1) |
+| P | Pause / resume all motion |
+| R | Replay the current scene's entrance |
+| H | Hide/show the top bar |
+| D | Dashboard |
+| Esc | Close the open carton panel |
 | B or . | Black screen on/off (the clicker's blank button) |
 | F | Fullscreen |
-| H | Hide/show the HUD |
-| G | Speaker-band and margin overlay |
-| D | Dashboard (D or Esc returns) |
-| R | Restart at scene 1 |
-| M | Motion on/off (the HUD shows MOTION ON/OFF) |
+| M | Motion on/off |
 
-Move the mouse to show the on-screen buttons (bottom right): ←, →, Auto, Motion, Full screen, Dashboard. They hide again after 1.5 s.
+The top bar has the same controls as buttons: scenes 01–09, pause, replay, motion and Dashboard. Click a carton in scene 1 (or Tab to it and press Enter) to open its panel.
 
 ## Keys (Dashboard mode)
 
 | Key | Does |
 |---|---|
-| 1–4 | Open carton 01 Cash forecast, 02 Money owed, 03 What-if, 04 Claim messages |
-| Esc | Close the open message, then the open carton; with nothing open, back to Stage |
+| Esc or D | Close the open drawer or menu; with nothing open, back to Stage |
 | M | Motion on/off |
-| D | Back to Stage |
+| F / B | Fullscreen / black screen |
 
-A click on the slide itself does nothing in Stage mode. In Dashboard mode, use the mouse or Tab, Enter and Esc.
+Tab, Enter, Space and the arrow keys keep their normal meaning. On the chart, arrow keys move between weeks.
 
-URL options: `?auto=1` (auto, HUD hidden, for recording) · `?scene=4` · `?mode=dashboard` · `?still=1` (tests).
+URL options: `?scene=4` · `?mode=dashboard` · `?still=1` (no motion, for tests) · `?auto=1` (hides the top bar, for recording).
 
 ## Show-day checklist
 
@@ -63,7 +64,7 @@ URL options: `?auto=1` (auto, HUD hidden, for recording) · `?scene=4` · `?mode
 
 **2. Rehearse on the real projector or TV, with the real HDMI adapter.**
 - Set the display to "Duplicate" at native resolution.
-- Press `G` with someone standing where the speaker stands. If the speaker covers content, change `speakerBand` in `site/js/gc-core.js` (`GC.CONFIG`).
+- Stand where the speaker stands and scroll through all nine scenes: check nothing important is hidden behind you.
 - Test the clicker: next, back and blank.
 
 **3. Test with Wi-Fi OFF.** It must work fully offline.
@@ -72,10 +73,10 @@ URL options: `?auto=1` (auto, HUD hidden, for recording) · `?scene=4` · `?mode
 - Plugged in, power mode "Best performance", screen sleep "Never".
 - Windows **Do not disturb** on.
 - WhatsApp and other apps closed. Close other browser windows.
-- If the HUD says `WAKE LOCK OFF`, screen sleep must be set to Never by hand.
+- Set screen sleep to Never by hand.
 
 **5. Make a backup.**
-- Open `http://127.0.0.1:8000/?auto=1` and record one loop with Xbox Game Bar (`Win+Alt+R`).
+- Open `http://127.0.0.1:8000/?auto=1`, start Xbox Game Bar recording (`Win+Alt+R`) and scroll through the nine scenes.
 - Keep the MP4 on a pen drive and a phone in case the laptop fails.
 
 **6. After the pitch:** close the server window.

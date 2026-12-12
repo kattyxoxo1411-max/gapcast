@@ -30,6 +30,21 @@ const FILES = [
   ["@fontsource/instrument-serif", "LICENSE", "fonts/LICENSE-instrument-serif.txt"],
   ["@fontsource/inter-tight", "LICENSE", "fonts/LICENSE-inter-tight.txt"],
   ["@fontsource/ibm-plex-mono", "LICENSE", "fonts/LICENSE-ibm-plex-mono.txt"],
+  // Redesign 2 (12 Dec 2026), font pack A: Anybody (variable wdth 50-150, wght 100-900) for the kinetic hero,
+  // JetBrains Mono for numerals, Saira Stencil One for carton print only. ₹ falls back to GC Rupee / GC Mono Rupee.
+  ["@fontsource-variable/anybody", "files/anybody-latin-wdth-normal.woff2", "fonts/anybody-latin-wdth-normal.woff2"],
+  ["@fontsource-variable/anybody", "files/anybody-latin-ext-wdth-normal.woff2", "fonts/anybody-latin-ext-wdth-normal.woff2"],
+  ["@fontsource-variable/anybody", "LICENSE", "fonts/LICENSE-anybody.txt"],
+  ...[400, 500, 700].flatMap((w) => [FS("jetbrains-mono", `jetbrains-mono-latin-${w}-normal.woff2`), FS("jetbrains-mono", `jetbrains-mono-latin-ext-${w}-normal.woff2`)]),
+  ["@fontsource/jetbrains-mono", "LICENSE", "fonts/LICENSE-jetbrains-mono.txt"],
+  FS("saira-stencil-one", "saira-stencil-one-latin-400-normal.woff2"),
+  ["@fontsource/saira-stencil-one", "LICENSE", "fonts/LICENSE-saira-stencil-one.txt"],
+  // Style tile only (type shootout, packs B and C). Dev dependencies; never loaded by index.html.
+  ...[["unbounded", "unbounded-latin-800-normal.woff2"], ["fraunces", "fraunces-latin-400-italic.woff2"], ["sora", "sora-latin-400-normal.woff2"],
+    ["sora", "sora-latin-600-normal.woff2"], ["space-mono", "space-mono-latin-400-normal.woff2"], ["syne", "syne-latin-800-normal.woff2"],
+    ["bodoni-moda", "bodoni-moda-latin-400-italic.woff2"], ["dm-sans", "dm-sans-latin-400-normal.woff2"], ["dm-sans", "dm-sans-latin-600-normal.woff2"]]
+    .map(([p, n]) => [`@fontsource/${p}`, `files/${n}`, `fonts/shootout/${n}`]),
+  ...["unbounded", "fraunces", "sora", "space-mono", "syne", "bodoni-moda", "dm-sans"].map((p) => [`@fontsource/${p}`, "LICENSE", `fonts/shootout/LICENSE-${p}.txt`]),
 ];
 
 function inside(base, p) {

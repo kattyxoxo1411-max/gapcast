@@ -17,3 +17,6 @@ design/screenshots-chrome/
 
 # Local design-checker cache (session ids, local paths)
 .impeccable/hook.cache.json
+
+# Local backup of the site before redesign 2 (old version is in git history)
+site_backup_before_chrome_redesign/
