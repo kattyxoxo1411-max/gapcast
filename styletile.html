@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en-IN" data-motion="on">
+<html lang="en-IN" data-motion="on" data-mode="stage">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark light">
 <title>GapCast style tile (fictional data)</title>
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/tokens.css">
@@ -14,23 +14,22 @@
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/styletile.css">
 <script defer src="vendor/gsap/gsap.min.js"></script>
-<script defer src="vendor/gsap/SplitText.min.js"></script>
-<script defer src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script defer src="vendor/gsap/DrawSVGPlugin.min.js"></script>
 <script defer src="data/demo.js"></script>
 <script defer src="js/gc-core.js"></script>
 <script defer src="js/gc-art.js"></script>
 <script defer src="js/gc-money.js"></script>
+<script defer src="js/gc-stage.js"></script>
 <script defer src="js/gc-styletile.js"></script>
 </head>
-<body class="st">
+<body class="tile on-dark">
 <div id="motion-flag" class="motion-flag" role="status" aria-live="polite"></div>
-<header class="st-hero on-dark">
-  <p class="st-kicker">GapCast · design system · v2 · fictional data only</p>
-  <h1 class="st-title serif">Style tile</h1>
-  <p class="st-lede">Financial Times × warehouse floor × premium fintech × kinetic editorial. Elegant, calm, tactile, credible.</p>
-  <p class="st-note">Works offline, opened straight from disk. Press <kbd>M</kbd> to turn motion off or on.</p>
+<header class="tile-hero">
+  <h1 class="tile-title">Style tile</h1>
+  <p class="tile-lede">Swiss editorial × Y2K chrome × refined cyberpunk × premium fintech. A working specimen: every table on this page is computed live from the shipped tokens and fonts.</p>
+  <p class="mono-label tile-meta">Design system 2 · 12 Dec 2026 · offline · press M for motion</p>
 </header>
-<main id="st" class="st-main"></main>
+<main id="tile" class="tile-main"></main>
 <p class="boot-note" id="boot-note" role="alert">The style tile did not start. JavaScript may be turned off, or a file in the site folder is missing. Re-copy the whole gapcast folder.</p>
 </body>
 </html>
